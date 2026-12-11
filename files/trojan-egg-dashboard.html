@@ -1,0 +1,1307 @@
+<!-- Code for User Interface Website -->
+<!-- takes .csv file on SD chip (from arduino code) and formats into website -->
+
+<!-- updated 11/3/26: added 3D egg orientation replay -->
+
+<!DOCTYPE html>           <!-- tells browser it's a modern HTML file -->
+<html lang="en">          <!-- tells browser we're in english -->
+<head>                    <!-- head section, contains info about setup of page (invisible to user)-->
+<meta charset="UTF-8">    <!-- tells browser to use UTF-8 character encoding, preventing odd symbols from appearing in text -->
+<meta name="viewport" content="width=device-width, initial-scale=1.0">    <!-- scales page correctly on various device sizes rather than zooming out to display small version -->
+<title>Trojan Egg Data</title>     <!-- text that appears in browser tab at top of screen -->
+
+<!-- loads Chart.js from the internet, which is a library that draws all 5 graphs, NECESSARY for the charts to appear -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+
+<!-- loads Three.js, a 3D graphics library, used ONLY by the egg orientation replay -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+<!-- everything in style block controls how the page looks (doesn't affect what it does) -->
+<style>  
+  /* Global Reset: removes default spacing and sizing that browsers add automatically */ 
+  * { box-sizing: border-box; /* makes width/height include padding and border (more intuitive) */
+    margin: 0;                /* removes all default outer spacing */
+    padding: 0;               /* removes all default inner spacing */
+  }             
+  
+  /* styles for entire page body */
+  body { 
+    font-family: system-ui, sans-serif;   /* uses default font of whatever device is viewing the page */
+    background: #f8f9fb;                /* light mode: light gray page background */
+    color: #1e2132;                     /* light mode: near-black text */
+    min-height: 100vh;                    /* makes page at least as tall as the screen even if content is short */
+  }
+  
+  /* Header Bar: creates the strip across the top of the page with the title */
+  header { 
+    background: #ffffff;                /* light mode: white header */
+    border-bottom: 1px solid #e2e5ef;   /* light mode: light gray bottom border */
+    padding: 18px 24px;                   /* 18px top/bottom margin, 24px right/left margin */
+    display: flex;                        /* arranges children in horizontal row */
+    align-items: center;                  /* vertically centers all children in row */
+    gap: 16px;                            /* 16px space between each child element */
+  }
+  header h1 { 
+    font-size: 1.1rem;      /* slightly larger than typical body text */
+    font-weight: 600;       /* semi-bold */
+    letter-spacing: 0.05em; /* slightly spreads out letters for cleaner look */
+    color: #6d28d9;       /* light mode: darker purple so more readable */
+  }
+  
+  /* the orange "sample data" warning in header -- is hidden by default but shown when fake data is loaded */
+    /* used for testing html */
+  .sample-badge { 
+    background: #fef3c7; /* light yellow background */
+    color: #92400e;      /* dark orange text */
+    font-size: 0.7rem; 
+    padding: 3px 8px; 
+    border-radius: 4px;    /* slightly rounds corners */
+    font-weight: 700;      /* bold */
+    display: none;         /* invisible until javascript adds "visible" class */
+  }
+
+  /* when JavaScript adds visible class to badge, overrides display:none and shows it */
+  .sample-badge.visible { display: inline; } 
+  
+  /* Drop Zone: dashed box in center of screen where you drag and drop the CSV file */
+  .drop-zone { 
+    border: 2px dashed #c4c9e0; 
+    border-radius: 12px; 
+    padding: 48px; 
+    text-align: center; 
+    margin: 32px 24px; 
+    cursor: pointer; 
+    transition: border-color 0.2s, background 0.2s; 
+  }
+
+  /* applies when hover mouse over drop zone or drag file over it 
+    "drag-over" class added by JavaScript when file is being dragged over it */
+  .drop-zone:hover, .drop-zone.drag-over { 
+    border-color: #7c3aed; /* border signals active */
+    background: #f3f0ff; 
+  }
+  .drop-zone h2 { 
+    font-size: 1.1rem; 
+    margin-bottom: 8px; 
+    color: #4c1d95; 
+  }
+  .drop-zone p { 
+    color: #64748b; /* secondary instruction text */
+    font-size: 0.85rem; 
+    margin-bottom: 20px; /* space between instruction text and buttons below */
+  }
+  
+  /* Buttons: three reusable button styles
+    .btn is base style, .btn-primary or .btn-outline are specific */
+  .btn { 
+    padding: 10px 20px; 
+    border-radius: 8px; 
+    border: none;         /* removes default browser button border */
+    cursor: pointer;      /* hand cursor on hover */
+    font-size: 0.85rem; 
+    font-weight: 600; 
+  }
+  /* solid purple button, used for main "browse for file" action */
+  .btn-primary { 
+    background: #7c3aed; 
+    color: white; 
+  }
+  .btn-primary:hover { background: #6d28d9; } /* purple becomes darker when hovering */
+  
+  /* ghost/outline button, used for secondary actions */
+  .btn-outline { 
+    background: transparent; 
+    border: 1px solid #c4c9e0; 
+    color: #64748b; 
+  }
+  .btn-outline:hover { 
+    border-color: #7c3aed; 
+    color: #7c3aed; 
+  }
+
+  /* smaller button option */
+  .btn-sm { padding: 6px 14px; font-size: 0.78rem; }
+
+
+  /* Main Dashboard: contains stats, controls, and charts */
+  #main { 
+    display: none;      /* hidden on page load */
+    padding: 20px 24px; 
+  }
+
+  /* Stats Bar: row of summary cards at top of dash, showing total readings, avg temp, etc. */
+  .stats { 
+    display: grid; 
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); /* autofills columns, each at least 140px wide */
+    gap: 12px; 
+    margin-bottom: 20px; 
+  }
+
+  /* individual stat card */
+  .stat { 
+    background: #ffffff; 
+    border: 1px solid #e2e5ef; 
+    border-radius: 10px; 
+    padding: 14px 16px; 
+  }
+
+  /* small label above the number (ex. "TOTAL READINGS") */
+  .stat-label { 
+    font-size: 0.7rem; 
+    color: #64748b; 
+    text-transform: uppercase; 
+    letter-spacing: 0.08em; 
+  }
+
+  /* big number */
+  .stat-value { 
+    font-size: 1.4rem; 
+    font-weight: 700; 
+    color: #6d28d9; 
+    margin-top: 4px; 
+  }
+
+
+  /* Controls: row containing view toggle, 24 hour period navigation arrows, and day/night filter */
+  .controls { 
+    display: flex; 
+    align-items: center; 
+    gap: 10px; 
+    margin-bottom: 20px; 
+    flex-wrap: wrap; 
+  }
+  .controls label { font-size: 0.8rem; color: #64748b; }
+  
+  /* the day navigation group */
+  .day-nav { display: flex; align-items: center; gap: 8px; }
+  
+  /* individual arrow buttons */
+  .day-nav button { 
+    background: #ffffff; 
+    border: 1px solid #e2e5ef; 
+    color: #1e2132; 
+    width: 32px; 
+    height: 32px; 
+    border-radius: 6px; 
+    cursor: pointer; 
+    font-size: 1rem; 
+  }
+  .day-nav button:hover { border-color: #7c3aed; }
+
+  /* grays out, disables arrow when at first or last day */
+  .day-nav button:disabled { opacity: 0.3; cursor: default; }
+  
+  /* date shown between two arrows YYYY-MM-DD */
+  #dayLabel { 
+    font-size: 0.9rem; 
+    font-weight: 600; 
+    min-width: 280px; 
+    text-align: center; 
+    color: #4c1d95; 
+  }
+
+  /* day by day and full period toggle */
+  .view-toggle { display: flex; gap: 4px; }
+  .view-toggle button { 
+    background: #ffffff; 
+    border: 1px solid #e2e5ef; 
+    color: #64748b; 
+    padding: 6px 14px; 
+    border-radius: 6px; 
+    cursor: pointer; 
+    font-size: 0.78rem; 
+    font-weight: 600; 
+  }
+
+  /* currently selected view button gets solid purple fill */
+  .view-toggle button.active { 
+    background: #7c3aed; 
+    border-color: #7c3aed; 
+    color: white; 
+  }
+
+  /* 24 hours, day, night toggle */
+  .period-toggle { display: flex; gap: 4px; }
+
+  .period-toggle button { 
+    background: #ffffff; 
+    border: 1px solid #e2e5ef; 
+    color: #64748b; 
+    padding: 6px 12px; 
+    border-radius: 6px; 
+    cursor: pointer; 
+    font-size: 0.78rem; 
+    font-weight: 600; 
+  }
+
+  /* currently selected period button gets blue tint */
+  .period-toggle button.active { 
+    background: #eff6ff; 
+    border-color: #3b82f6; 
+    color: #1d4ed8; 
+  }
+
+  /* Chart Cards: each of five graphs lives in one of these cards. they provide background, border, and padding around each chart */
+  .charts { display: grid; gap: 16px; } /* stacks cards vertically with padding */
+  
+  .chart-card { 
+    background: #ffffff; 
+    border: 1px solid #e2e5ef; 
+    border-radius: 10px; 
+    padding: 18px; 
+  }
+
+  /* small label above each chart */
+  .chart-title { 
+    font-size: 0.8rem; 
+    font-weight: 600; 
+    color: #64748b; 
+    text-transform: uppercase; 
+    letter-spacing: 0.08em; 
+    margin-bottom: 14px; 
+  }
+
+  /* prevents individual charts from becoming too tall on a large screen */
+  canvas { max-height: 220px; }
+
+  /* "load different file" container -- pushed to right of header */
+  .actions { display: flex; gap: 8px; margin-left: auto; }
+
+  /* actual file input element is invisible */
+  #fileInput { display: none; }
+
+  /* Egg Orientation Replay: 3D view of the egg + readout panel + playback controls */
+  .replay-card { margin-bottom: 16px; }
+  .replay-wrap {
+    display: grid;
+    grid-template-columns: 1fr 230px;  /* 3D view on left, readout on right */
+    gap: 14px;
+  }
+  .egg-view {
+    position: relative;
+    height: 360px;
+    border-radius: 8px;
+    background: linear-gradient(180deg, #f3f0ff 0%, #ffffff 100%);
+    border: 1px solid #e2e5ef;
+    overflow: hidden;
+    cursor: grab;
+    touch-action: none;   /* lets touch-drag rotate the view instead of scrolling the page */
+  }
+  .egg-view:active { cursor: grabbing; }
+  .egg-view canvas { max-height: none; display: block; } /* override the 220px chart cap above */
+  .egg-msg { padding: 24px; color: #64748b; font-size: 0.85rem; }
+
+  /* readout panel: label/value pairs */
+  .replay-side {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 6px 12px;
+    align-content: start;
+    font-size: 0.8rem;
+  }
+  .replay-side dt { color: #64748b; }
+  .replay-side dd { font-weight: 600; color: #1e2132; text-align: right; font-variant-numeric: tabular-nums; }
+  .replay-side .big { grid-column: 1 / -1; font-size: 0.95rem; color: #4c1d95; font-weight: 700; margin-bottom: 4px; }
+
+  /* play button, slider, speed select */
+  .replay-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 12px;
+    flex-wrap: wrap;
+  }
+  .replay-controls input[type=range] { flex: 1; min-width: 160px; accent-color: #7c3aed; }
+  .replay-controls select {
+    padding: 5px 8px;
+    border: 1px solid #c4c9e0;
+    border-radius: 6px;
+    font-size: 0.78rem;
+    color: #1e2132;
+    background: #fff;
+  }
+  .replay-legend { margin-top: 10px; font-size: 0.75rem; color: #64748b; line-height: 1.5; }
+  .swatch { display: inline-block; width: 10px; height: 10px; border-radius: 50%; vertical-align: middle; margin: 0 2px; }
+
+
+  /* Responsive Layout: on screens narrower than 600px (phones), controls row stacks vertically instead of squishing into one line */
+  @media (max-width: 600px) {
+    .controls { flex-direction: column; align-items: flex-start; }
+    .replay-wrap { grid-template-columns: 1fr; }   /* readout drops below the 3D view */
+    .egg-view { height: 300px; }
+    #dayLabel { min-width: 0; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Header: bar fixed across top of page (title, sample warning badge, load diff files button)-->
+<header>
+  <h1>🥚 Trojan Egg Data</h1>
+
+  <!-- warning badge -- hidden until loadSample() called -->
+  <span class="sample-badge" id="sampleBadge">SAMPLE DATA</span>
+  
+  <!-- whole div hidden on page load via inline style. 
+   JavaScript removes style attribute after file loads (becomes visible).
+   !important prevents other CSS fro overriding hidden state -->
+  <div class="actions" id="headerActions" style="display:none !important; margin-left:auto;">
+    <button class="btn btn-outline btn-sm" onclick="resetView()">Load different file</button>
+  </div>
+</header>
+
+<!-- Drop Zone: large interactive area shown before files loaded.
+waits for drag events and file input changes. disappears once file loaded -->
+<div id="dropZone" class="drop-zone" 
+  ondragover="dragOver(event)"      
+  ondragleave="dragLeave(event)"    
+  ondrop="dropFile(event)">
+
+  <h2>Drop your data.csv here</h2>
+  <p>Pull the SD card from the device, plug it into your laptop,<br>then drag the data.csv file onto this box.</p>
+  
+  <!-- clicking this button triggers click on hidden #fileInput below -->
+  <button class="btn btn-primary" onclick="document.getElementById('fileInput').click()">Browse for file</button>
+  &nbsp; <!-- adds small horiz space btwn two buttons -->
+  
+  <!-- loads entire incubation period of realistic fake data so can test the dashboard w/out real device -->
+  <button class="btn btn-outline" onclick="loadSample()">Try with sample data</button>
+  
+  <!-- actual file picker: invisible but triggered with browse button above 
+   ONLY TAKE CSV FILES -->
+  <input type="file" id="fileInput" accept=".csv" onchange="handleFile(event)">
+</div>
+
+<!-- Main Dashboard: entire dash area, shown when file successfully loaded -->
+<div id="main">
+  
+  <!-- stats bar -->
+  <div class="stats" id="statsBar"></div>
+
+  <!-- controls row (view toggle, day navig, period filter) -->
+  <div class="controls">
+
+    <!-- switches btwn showing one day at a time v entire dataset -->
+    <div class="view-toggle">
+      <button id="btnDaily" class="active" onclick="setView('daily')">Day by Day</button>
+      <button id="btnAll" onclick="setView('all')">Full Period</button>
+    </div>
+
+    <!-- date navig, shown in day by day view only -->
+    <div class="day-nav" id="dayNav">
+      <button id="prevDay" onclick="changeDay(-1)">◀</button>
+      <span id="dayLabel"></span>
+      <button id="nextDay" onclick="changeDay(1)">▶</button>
+    </div>
+
+    <!-- filters selected day to day, night, or full day -->
+    <div class="period-toggle" id="periodToggle">
+      <button id="btn24Hours" class="active" onclick="setPeriod('all')">24 Hours</button>
+      <button id="btnDay" onclick="setPeriod('day')">Day</button>
+      <button id="btnNight" onclick="setPeriod('night')">Night</button>
+    </div>
+  </div>
+
+  <!-- Egg Orientation Replay: 3D egg that re-plays the logged Yaw/Pitch/Roll
+   from start to end of whatever the controls above have selected -->
+  <div class="chart-card replay-card">
+    <div class="chart-title">🥚 Egg Orientation Replay — how the egg turned over the selected period</div>
+    <div class="replay-wrap">
+      <div id="eggView" class="egg-view"></div>   <!-- Three.js draws the 3D egg here -->
+      <dl class="replay-side">
+        <div class="big" id="rTime">—</div>
+        <dt>Reading</dt><dd id="rReading">—</dd>
+        <dt>Progress</dt><dd id="rProgress">—</dd>
+        <dt>Yaw</dt><dd id="rYaw">—</dd>
+        <dt>Pitch</dt><dd id="rPitch">—</dd>
+        <dt>Roll</dt><dd id="rRoll">—</dd>
+        <dt>Offset from start</dt><dd id="rTilt">—</dd>
+        <dt>Total rotation</dt><dd id="rTotal">—</dd>
+      </dl>
+    </div>
+    <div class="replay-controls">
+      <button id="replayPlay" class="btn btn-primary btn-sm" onclick="toggleReplay()">▶ Play</button>
+      <button class="btn btn-outline btn-sm" onclick="stopReplay(); setReplayIndex(0)" title="Back to start">⏮</button>
+      <input type="range" id="replaySlider" min="0" max="0" value="0" step="any" oninput="stopReplay(); setReplayIndex(parseFloat(this.value))">
+      <select id="replaySpeed" title="Playback speed">
+        <option value="10">10 readings/s</option>
+        <option value="30" selected>30 readings/s</option>
+        <option value="100">100 readings/s</option>
+        <option value="300">300 readings/s</option>
+      </select>
+      <button class="btn btn-outline btn-sm" onclick="resetCamera()">Reset view</button>
+      <!-- how the BNO055 board sits in the egg; options filled in by JavaScript -->
+      <select id="mountSelect" title="Sensor mount" onchange="setMount(this.value)"></select>
+    </div>
+    <div class="replay-legend">
+      Trail = path of the egg's pointy end, from
+      <span class="swatch" style="background:#2563eb"></span>start to
+      <span class="swatch" style="background:#f97316"></span>end
+      (faint line = whole period, bright line = played so far). The purple band and orange dot show spin about the long axis, which the trail can't; with a side mount, the orange dot marks where the sensor's chip face points out of the shell. Set how the board sits in the egg with the mount dropdown.
+      Drag to rotate the view, scroll to zoom. Click any chart below to jump the egg to that reading.
+    </div>
+  </div>
+
+  <!-- five chart cards. each have title label and canvas element -->
+  <div class="charts">
+    <div class="chart-card">
+      <div class="chart-title">🌡 Temperature (°F)</div>
+      <canvas id="chartTemp"></canvas>    <!-- chart.js draws temp line graph here -->
+    </div> 
+    <div class="chart-card">
+      <div class="chart-title">💧 Humidity (%)</div>
+      <canvas id="chartHum"></canvas>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">📉 Change in Yaw - change in yaw since last reading (degrees)</div>
+      <canvas id="chartDeltaYaw"></canvas>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">📉 Change in Pitch - change in pitch since last reading (degrees)</div>
+      <canvas id="chartDeltaPitch"></canvas>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">📉 Change in Roll - change in roll since last reading (degrees)</div>
+      <canvas id="chartDeltaRoll"></canvas>
+    </div>
+  </div>
+</div>
+
+
+<!-- JavaScript: controls what the page DOES (file loading, 
+ data processing, chart drawing, response to button clicks)-->
+<script>
+
+// state variables storing current data and UI state
+let allData = []; // all rows from CSV, stored as array of objects
+let days = []; // list of unique dates found in data in order
+let currentDayIndex = 0; // which day user is viewing (0 = oldest day)
+let currentView = 'daily'; // either 'daily' (one day at time) or 'all' (entire dataset)
+let currentPeriod = 'all'; // either 'all', 'day' (6am to 6pm), or 'night' (6pm to 6am)
+let charts = {}; // stores Chart.js chart objects so can destroy and redraw them
+let lastRenderKey = ''; 
+
+// parseCSV: converst raw string of CSV text into JavaScript array of objects
+  // each object reps one row with keys matching col header names
+function parseCSV(text) {
+  const lines = text.trim().split('\n'); // removes whitespace at start/end, splits on newlines
+  const headers = lines[0].split(',').map(h => h.trim()); // first line contains col names
+  
+  return lines.slice(1) // skip header row and process every data row
+    .map(line => {
+    const vals = line.split(','); // split row into individual values
+    const row = {};
+    // pair each value with its col header name
+    headers.forEach((h, i) => row[h] = vals[i]?.trim());
+    // the ?. is optional chaining -- if vals[i] doesn't exist it returns undefined rather than crashing
+    return row;
+  })
+  .filter(r => r.Date && r.Time); // skip completely blank or malformed rows
+}
+
+// handleFile: called when user picks a file using browse button
+  // uses browser's FileReader API to read file contents as text, 
+  // passing text to processData()
+function handleFile(e) {
+  const file = e.target.files[0]; // gets first selected file
+  if (!file) return;              // do nothing if no file selected
+  const reader = new FileReader();
+  reader.onload = ev => processData(ev.target.result);  // when reading is done process text
+  reader.readAsText(file);        // start reading the file -- triggers onload when complete
+}
+
+// dropFile: called when user drops file onto drop zone
+function dropFile(e) {
+  e.preventDefault(); // IMPORTANT: stops the browser from trying to open the file in a new tab
+  document.getElementById('dropZone').classList.remove('drag-over'); // remove purple highlight 
+  const file = e.dataTransfer.files[0]; // get dropped file
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => processData(ev.target.result);
+  reader.readAsText(file);
+}
+
+// dragOver: called continuously while file being dragged over drop zone
+  // adds drag-over CSS class (changes border color)
+function dragOver(e) { 
+  e.preventDefault();  // REQUIRED otherwise drop event won't fire
+  document.getElementById('dropZone').classList.add('drag-over'); 
+}
+
+// dragLeave: called when dragged file moves out of drop zone without being dropped
+  // removes purple highlight
+function dragLeave(e) { 
+  document.getElementById('dropZone').classList.remove('drag-over'); 
+}
+
+// processData: main entry point once file is read
+  // parses CSV, sorts it, extracts list of days, shows dash and draws everything
+function processData(text) {
+  allData = parseCSV(text);
+
+  // if parsing returned nothing, file likely in wrong format
+  if (!allData.length) { 
+    alert('Could not read CSV — check the file format.'); 
+    return; // stops -- don't want to render an empty dash
+  }
+
+  // sort oldest rows/dates first so time flows L to R
+  // concatenate date and time into one string for comparison
+  allData.sort((a, b) => (a.Date + a.Time).localeCompare(b.Date + b.Time));
+
+  // grab list of unique dates by putting all dates into a set
+    // removes duplicates and spreads back into normal array
+  const daySet = [...new Set(allData.map(r => r.Date))];
+  days = daySet;
+
+  // start viewing at first (oldest) day
+  currentDayIndex = 0;
+
+  // hides the drop zone and shows the main dash
+  document.getElementById('dropZone').style.display = 'none';
+  document.getElementById('main').style.display = 'block';
+
+  // shows "load diff file" button in header
+  // removeAttribute('style') removes inline display:none that was hiding it
+  document.getElementById('headerActions').style.display = 'flex !important';
+  document.getElementById('headerActions').removeAttribute('style');
+
+  // pre-build sample version of full dataset for Full Period view
+    // takes nth row so charts don't lag with 8000+ data points
+    // done once at load time so when press on button instantly generates
+  const FULL_PERIOD_MAX_POINTS = 500; // max points to show in full period view
+  const step = Math.max(1, Math.floor(allData.length / FULL_PERIOD_MAX_POINTS));
+  window.allDataDownsampled = allData.filter((_, i) => i % step === 0);
+
+
+  renderStats(); // fill in summary stat cards at top
+  render();      // draw all five charts
+}
+
+
+// renderStats: calcs summary nums and injects the stat cards 
+  // into the #statsBar div using innerHTML
+function renderStats() {
+  // extract just numeric temp vals, filtering out any that failed to parse
+  const temps = allData.map(r => parseFloat(r.Temperature)).filter(v => !isNaN(v));
+  // same for RH
+  const hums  = allData.map(r => parseFloat(r.Humidity)).filter(v => !isNaN(v));
+  
+  // helper function: adds up all nums in an array and divides by count, rounded to 1 decimal
+  const avg = arr => (arr.reduce((a,b) => a+b, 0) / arr.length).toFixed(1);
+  
+  // write the HTML for all five stat cards directly into the page
+  document.getElementById('statsBar').innerHTML = `
+    <div class="stat">
+      <div class="stat-label">Total Readings</div>
+      <div class="stat-value">${allData.length}</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">Days Recorded</div>
+      <div class="stat-value">${days.length}</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">Avg Temp</div>
+      <div class="stat-value">${avg(temps)}°F</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">Avg Humidity</div>
+      <div class="stat-value">${avg(hums)}%</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">Date Range</div>
+      <div class="stat-value" style="font-size:0.85rem">${days[0]} 6am – ${days[days.length-1]}</div>
+    </div>
+  `;
+}
+
+
+// setView: switches btwn day by day and full period views
+// in day by day -- day navig arrows and period filter are shown
+// in full period -- they're hidden (N/A)
+function setView(v) {
+  currentView = v;
+
+  // toggle the "active" class on the two view buttons to highlight the selected one
+  document.getElementById('btnDaily').classList.toggle('active', v === 'daily');
+  document.getElementById('btnAll').classList.toggle('active', v === 'all');
+
+  // show or hide the day navig arrows
+  document.getElementById('dayNav').style.display = v === 'daily' ? 'flex' : 'none';
+  
+  // show or hide the day/night period filter
+  document.getElementById('periodToggle').style.display = v === 'daily' ? 'flex' : 'none';
+  
+  render(); // redraw charts w new vals applied
+}
+
+// setPeriod: switches btwn all day, day, and night filters
+  // applicable only in day by day view
+function setPeriod(p) {
+  currentPeriod = p;
+
+  // remove active highlight from all three period buttons
+  ['btn24Hours','btnDay','btnNight'].forEach(id => 
+    document.getElementById(id).classList.remove('active')
+  );
+
+  // add highlight to whichever was clicked
+  const map = { all: 'btn24Hours', day: 'btnDay', night: 'btnNight' };
+  document.getElementById(map[p]).classList.add('active');
+  
+  render(); // redraw charts w new time filter applied
+}
+
+// changeDay: moves forward or backward through list of days
+function changeDay(delta) {
+  currentDayIndex = Math.max(0, Math.min(days.length - 1, currentDayIndex + delta));
+  render(); // redraw charts for next day
+}
+
+// getFilteredData: returns only data rows matching current view settings
+function getFilteredData() {
+  // in full period view, return everything unfiltered
+  if (currentView === 'all') return window.allDataDownsampled;
+
+  // otherwise filter down to just currently selected day
+  const day = days[currentDayIndex];
+  const nextDay = days[currentDayIndex + 1]; 
+
+  let data = allData.filter(r => {
+    const h = parseInt(r.Time); 
+
+    if (r.Date === day && h >= 6) return true;
+    if (r.Date === nextDay && h < 6) return true;
+    return false;
+  });
+
+  // filter by time of day if day or night selected
+  if (currentPeriod === 'day') data = data.filter(r => {
+    const h = parseInt(r.Time);
+    return h >= 6 && h < 18; // up to 6am but not including 6pm
+  });
+
+  if (currentPeriod === 'night') data = data.filter(r => {
+    const h = parseInt(r.Time);
+    return h >= 18 || h < 6; // 6pm to midnight, midnight to 6am
+  });
+  
+  return data;
+}
+
+// render: main drawing function, called every time view changes
+  // gets currently filtered data, updates day label and arrow buttons, draws all 5 charts
+function render() {
+
+  const renderKey = `${currentView}-${currentDayIndex}-${currentPeriod}`;
+  if (renderKey === lastRenderKey) return; 
+  lastRenderKey = renderKey;
+
+  const data = getFilteredData(); // grabs rows we want to show rn 
+
+  // update day label and arrow button states in daily view
+  if (currentView === 'daily') {
+    // show current date btwn arrows
+    const isLastDay = currentDayIndex === days.length - 1;
+    const nextDay = days[currentDayIndex + 1] || "";
+
+    // build label depending on if next day exists (for end of incubation period)
+    let rangeLabel;
+
+    if (currentPeriod === 'all') {
+      // 24 hour window spans two cal dates
+      rangeLabel = isLastDay
+        ? days[currentDayIndex] + ' 6am -> (incomplete)'
+        : days[currentDayIndex] + ' 6am -> ' + nextDay + ' 6am';
+
+    } else if (currentPeriod === 'day') {
+      // day remains within same cal date
+      rangeLabel = days[currentDayIndex] + ' 6am -> 6pm';
+
+    } else if (currentPeriod === 'night') {
+      // night crosses midnight so both dates are shown
+      rangeLabel = isLastDay
+        ? days[currentDayIndex] + ' 6pm -> ' + nextDay + ' 6am (incomplete)'
+        : days[currentDayIndex] + ' 6pm -> ' + nextDay + ' 6am';    
+    }
+
+    document.getElementById('dayLabel').textContent = rangeLabel;
+    
+    // disable left arrow button when on first day
+    document.getElementById('prevDay').disabled = currentDayIndex === 0;
+    
+    // disable R arrow button on last day
+    document.getElementById('nextDay').disabled = currentDayIndex === days.length - 1;
+  }
+
+  // build x-axis labels for charts
+  const labels = data.map(r => 
+    currentView === 'all' 
+    ? r.Date + ' ' + r.Time.slice(0,5)  
+    : r.Time.slice(0,5)
+  );
+
+  // helper extracting col of nums from filtered data
+  const col = key => data.map(r => parseFloat(r[key]));
+
+  // defines all five charts: which canvas to draw on, which CSV col to read, what color to use
+  const chartDefs = [
+    { id: 'chartTemp', key: 'Temperature', color: '#f97316', label: 'Temp', unit: '°F'},  
+    { id: 'chartHum',  key: 'Humidity',    color: '#2563eb', label: 'Humidity', unit: '%'},  
+    { id: 'chartDeltaYaw', key: 'DeltaYaw', color: '#a78bfa', label: 'Δ Yaw', unit: '°' },
+    { id: 'chartDeltaPitch', key: 'DeltaPitch', color: '#34d399', label: 'Δ Pitch', unit: '°' },
+    { id: 'chartDeltaRoll', key: 'DeltaRoll', color: '#fb7185', label: 'Δ Roll', unit: '°' },
+  ];
+
+  chartDefs.forEach(({ id, key, color, label, unit }) => {
+    const newData = col(key); 
+    const newLabels = labels;
+    
+    // if chart alr exists, update data directly (faster)
+    if (charts[id]) {
+      charts[id].data.labels = newLabels;
+      charts[id].data.datasets[0].data = newData;
+      charts[id].data.datasets[0].pointRadius = data.length > 200 ? 0 :2;
+      charts[id].update('none');
+      return;
+    }
+
+    const ctx = document.getElementById(id).getContext('2d'); // get 2D drawing context for this canvas
+    
+    charts[id] = new Chart(ctx, {
+      type: 'line',   // line chart
+      data: {
+        labels:newLabels, // x-axis labels built previously
+        datasets: [{
+          data:newData,
+          borderColor:color,
+          backgroundColor: color + '22',
+          borderWidth: 2,
+          pointRadius: data.length > 200 ? 0 : 2,
+          pointHoverRadius: 6,
+          tension: .3,
+          fill: true
+        }] 
+      },
+      options: {
+        responsive: true,
+        animation: false,
+        interaction: { mode: 'index', intersect: false },
+        // clicking anywhere on a chart jumps the 3D egg replay to that reading
+        onClick: (evt, _els, chart) => {
+          const pts = chart.getElementsAtEventForMode(evt, 'index', { intersect: false }, false);
+          if (pts.length) { stopReplay(); setReplayIndex(pts[0].index); }
+        },
+        plugins: {
+          legend: { display: false},
+          tooltip: {
+            backgroundColor: '#ffffff',
+            titleColor: '#4c1d95',
+            bodyColor: '#1e2132',
+            borderColor: '#e2e5ef',
+            borderWidth: 1,
+            padding: 10,
+            displayColors: false,
+            callbacks: {
+              title: items => 'Time: ' + (items[0]?.label || ''),
+              label: item => `${label}: ${Number(item.raw).toFixed(2)}${unit}`
+            }
+          }
+        },
+        scales: {
+          x: { ticks: {color: '#64748b', maxTicksLimit: 8, font: {size: 10} }, grid : { color : '#e2e5ef'} },
+          y: { ticks: { color: '#64748b', font: { size: 10} }, grid: { color: '#e2e5ef'}}
+        }
+      }
+    });
+  });
+
+  // hand the same rows to the 3D egg replay so it always matches the charts
+  updateReplay(data);
+}
+
+// loadSample: generates 30 days of fake sensor data and feeds it through processData()
+// so one can preview the dash without needing SD card or csv file
+function loadSample() {
+  // show orange "sample data" warning badge in header
+  document.getElementById('sampleBadge').classList.add('visible');
+  
+  // start w CSV header row
+  const rows = ['Date,Time,Reading,Yaw,Pitch,Roll,DeltaYaw,DeltaPitch,DeltaRoll,Temperature,Humidity'];
+  
+  const start = new Date('2026-05-25T00:00:00'); // fake data starts on this date
+  let r = 1; // reading number counter -- increments w each row
+  let yaw = 0; // yaw starts at 0 and drifts slowly over time
+  let pitch = 0; // ^^
+  let roll = 0; // ^^
+
+  // 30 day loop
+  for (let d = 0; d < 30; d++) {
+    // every 5 mins loop
+    for (let m = 0; m < 1440; m += 5) {
+
+      // calc exact timestamp for the reading
+      const dt = new Date(start.getTime() + d * 86400000 + m * 60000);
+      
+      const h = dt.getHours(); // get hours for formulas below
+
+      // temp follows realistic daily cycle using sine wave
+      const temp = (68 + 10 * Math.sin((h - 6) * Math.PI / 12) + (Math.random() - 0.5) * 2).toFixed(1);
+      
+      // roughly inverse of temp (cosine wave)
+      const hum  = (55 + 15 * Math.cos((h - 14) * Math.PI / 12) + (Math.random() - 0.5) * 3).toFixed(1);
+      
+      const dYaw = ((Math.random() - 0.5) * 3);
+      const dPitch = ((Math.random() - 0.5) * 1);
+      const dRoll = ((Math.random() - 0.5) * 1);
+
+
+      // drifts slowly in random direction
+      yaw  = (yaw + dYaw + 360) % 360;
+
+      // pitch and roll vary slightly around zero
+      pitch = dPitch + pitch;
+      roll = dRoll + roll;
+      
+      // format date and time strings to match device output
+      const date = dt.toISOString().slice(0, 10); // YYYY-MM-DD
+      const time = dt.toTimeString().slice(0, 8); // HH:MM:SS
+
+      // add this row to array in CSV format
+      rows.push(`${date},${time},${r++},${yaw.toFixed(2)},${pitch.toFixed(2)},${roll.toFixed(2)},${dYaw.toFixed(2)},${dPitch.toFixed(2)},${dRoll.toFixed(2)},${temp},${hum}`);
+    }
+  }
+
+  // join all rows with newlines to make valid CSV string
+  processData(rows.join('\n'));
+}
+
+// resetView: clears everything and returns to initial drop zone screen
+function resetView() {
+
+  // destroy all Chart.js instances to free memory
+  Object.values(charts).forEach(c => c.destroy());
+
+  // reset all state variables back to OG values
+  charts = {};
+  allData = [];
+  days = [];
+
+  // forget the last render so the next file actually draws
+  // (otherwise render() sees the same view/day/period key and skips drawing)
+  lastRenderKey = '';
+
+  // stop the egg replay animation
+  stopReplay();
+
+  // hide sample data badge
+  document.getElementById('sampleBadge').classList.remove('visible');
+ 
+  // hide dashboard and show drop zone again
+  document.getElementById('main').style.display = 'none';
+  document.getElementById('dropZone').style.display = 'block';
+  
+  // clear file input so user can reload same file if want
+  document.getElementById('fileInput').value = '';
+}
+
+
+// =====================================================================
+// EGG ORIENTATION REPLAY (Three.js)
+// Rebuilds the egg's absolute orientation at every reading from the
+// logged Yaw/Pitch/Roll columns, then animates between readings.
+//
+// Each reading is converted to a quaternion (a 4-number rotation that
+// avoids gimbal lock), and frames in between readings are blended with
+// slerp (spherical linear interpolation), so the egg always turns the
+// SHORT way -- e.g. yaw 359° -> 1° is a 2° turn, not a 358° spin.
+//
+// NOTE: the BNO055 measures orientation, not location. This shows how
+// the egg TURNED, not where it moved. (Getting position would mean
+// double-integrating acceleration, which drifts by meters within
+// seconds -- and acceleration isn't logged anyway.)
+// =====================================================================
+
+// ---- Mounting configuration ----
+// The sensor board's axes may not line up with the egg model. If the
+// replay turns the wrong way, flip a sign here.
+const MOUNT = { yawSign: -1, pitchSign: 1, rollSign: 1 }; // -1 on yaw: BNO055 heading is clockwise-positive
+
+// How the BNO055 board sits inside the egg. Each preset is the [x, y, z]
+// rotation (degrees) that turns the egg model to match the board's axes.
+// The board's Z axis sticks straight out of the chip face; X and Y are
+// printed on the board's silkscreen. In the side-facing presets the
+// egg's orange dot lands where the chip face points, so it marks where
+// the sensor sits on the shell.
+// Pick one with the "Sensor mount" dropdown on the page (remembered per browser).
+const MOUNT_PRESETS = {
+  sideX: { deg: [0, 180, 90], label: 'Face out the side, X axis toward pointy end' },
+  sideY: { deg: [90, 90, 0], label: 'Face out the side, Y axis toward pointy end' },
+  end:   { deg: [0, 0, 0],   label: 'Face out the pointy end' }
+};
+const DEFAULT_MOUNT = 'sideX';
+const TRAIL_RADIUS = 2.1;                // radius of the reference sphere the trail is drawn on
+
+const COLOR_START = 0x2563eb;  // blue
+const COLOR_END   = 0xf97316;  // orange
+
+// all replay state lives in one object
+const replay = {
+  ready: false,
+  renderer: null, scene: null, camera: null,
+  sensorFrame: null,      // group rotated by the logged orientation
+  model: null,            // egg model inside sensorFrame, rotated by the mount preset
+  mount: DEFAULT_MOUNT,
+  trailGhost: null,       // faint full-period path
+  trailLive: null,        // bright path, grows as the replay plays
+  tipMarker: null, startMarker: null, axisLine: null,
+  tipLocal: null,         // pointy-end direction in the sensor frame
+  rows: [], quats: [], cumDeg: [], tipPts: [],
+  pos: 0,                 // fractional reading index (2.5 = halfway between readings 2 and 3)
+  lastIdx: -1,
+  playing: false,
+  lastTs: 0,
+  cam: { az: 0.8, el: 0.45, r: 7 }   // camera orbit: azimuth, elevation (radians), distance
+};
+
+// draws a dashed purple line on every chart at the reading the egg is showing
+Chart.register({
+  id: 'replayMarker',
+  afterDatasetsDraw(chart) {
+    const idx = replay.lastIdx;
+    if (idx < 0 || !replay.rows.length || idx >= chart.data.labels.length) return;
+    const x = chart.scales.x.getPixelForValue(idx);
+    const { top, bottom, left, right } = chart.chartArea;
+    if (x < left || x > right) return;
+    const ctx = chart.ctx;
+    ctx.save();
+    ctx.strokeStyle = '#6d28d9';
+    ctx.lineWidth = 1.5;
+    ctx.setLineDash([4, 3]);
+    ctx.beginPath(); ctx.moveTo(x, top); ctx.lineTo(x, bottom); ctx.stroke();
+    ctx.restore();
+  }
+});
+
+// initReplay: builds the 3D scene the first time it's needed
+function initReplay() {
+  if (replay.ready) return true;
+  const host = document.getElementById('eggView');
+
+  // Three.js loads from the internet -- show a message instead of crashing if offline
+  if (typeof THREE === 'undefined') {
+    host.innerHTML = '<p class="egg-msg">The 3D view needs an internet connection to load Three.js. The charts below still work.</p>';
+    return false;
+  }
+
+  const w = host.clientWidth || 600, h = host.clientHeight || 360;
+  replay.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+  replay.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  replay.renderer.setSize(w, h);
+  host.appendChild(replay.renderer.domElement);
+
+  replay.scene = new THREE.Scene();
+  replay.camera = new THREE.PerspectiveCamera(40, w / h, 0.1, 100);
+
+  // lighting
+  replay.scene.add(new THREE.AmbientLight(0xffffff, 0.65));
+  const sun = new THREE.DirectionalLight(0xffffff, 0.8);
+  sun.position.set(4, 6, 5);
+  replay.scene.add(sun);
+
+  // faint wireframe sphere: the "surface" the trail is drawn on
+  replay.scene.add(new THREE.Mesh(
+    new THREE.SphereGeometry(TRAIL_RADIUS, 32, 16),
+    new THREE.MeshBasicMaterial({ color: 0x7c3aed, wireframe: true, transparent: true, opacity: 0.06 })
+  ));
+
+  // floor grid for a sense of "down"
+  const grid = new THREE.GridHelper(8, 16, 0xc4c9e0, 0xe2e5ef);
+  grid.position.y = -2.4;
+  replay.scene.add(grid);
+
+  // the egg: an outer group rotated by the sensor reading, holding the
+  // model rotated by the mounting preset
+  replay.sensorFrame = new THREE.Group();
+  replay.model = buildEgg();
+  replay.sensorFrame.add(replay.model);
+  replay.scene.add(replay.sensorFrame);
+
+  // restore the mount chosen last time in this browser (storage can be blocked, so guard it)
+  try {
+    const saved = localStorage.getItem('eggMount');
+    if (saved && MOUNT_PRESETS[saved]) replay.mount = saved;
+  } catch (e) {}
+  const sel = document.getElementById('mountSelect');
+  sel.innerHTML = Object.entries(MOUNT_PRESETS)
+    .map(([k, v]) => `<option value="${k}">${v.label}</option>`).join('');
+  sel.value = replay.mount;
+  applyMountOffset();
+
+  // markers: current tip position and starting tip position on the sphere
+  replay.tipMarker = new THREE.Mesh(new THREE.SphereGeometry(0.08, 16, 8), new THREE.MeshBasicMaterial({ color: 0x6d28d9 }));
+  replay.startMarker = new THREE.Mesh(new THREE.SphereGeometry(0.07, 16, 8), new THREE.MeshBasicMaterial({ color: COLOR_START }));
+  replay.scene.add(replay.tipMarker, replay.startMarker);
+
+  // thin line from the egg's center out to the current tip marker
+  const axisGeo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3(0, TRAIL_RADIUS, 0)]);
+  replay.axisLine = new THREE.Line(axisGeo, new THREE.LineBasicMaterial({ color: 0x6d28d9, transparent: true, opacity: 0.5 }));
+  replay.scene.add(replay.axisLine);
+
+  setupOrbit(host);
+  window.addEventListener('resize', resizeReplay);
+  replay.ready = true;
+  requestAnimationFrame(replayLoop);
+  return true;
+}
+
+// buildEgg: egg-shaped surface of revolution (LatheGeometry spins a 2D profile around Y)
+// blunt end at the bottom, pointy end at the top (+Y)
+function buildEgg() {
+  const group = new THREE.Group();
+  const profile = [];
+  const N = 48;
+  for (let i = 0; i <= N; i++) {
+    const t = Math.PI * i / N;
+    // the (1 + 0.12 cos t) term makes the bottom fatter than the top
+    const r = 0.75 * Math.sin(t) * (1 + 0.12 * Math.cos(t));
+    profile.push(new THREE.Vector2(Math.max(r, 1e-4), -Math.cos(t)));
+  }
+  const shell = new THREE.Mesh(
+    new THREE.LatheGeometry(profile, 48),
+    new THREE.MeshStandardMaterial({ color: 0xf5e6c8, roughness: 0.65 })
+  );
+  shell.scale.set(1, 1.25, 1);
+  group.add(shell);
+
+  // purple band around the middle -- makes tilt easy to read
+  const band = new THREE.Mesh(
+    new THREE.TorusGeometry(0.757, 0.028, 8, 64),
+    new THREE.MeshStandardMaterial({ color: 0x7c3aed })
+  );
+  band.rotation.x = Math.PI / 2;
+  group.add(band);
+
+  // orange dot on one side -- the only way to see spin about the long axis
+  const dot = new THREE.Mesh(new THREE.SphereGeometry(0.1, 16, 8), new THREE.MeshStandardMaterial({ color: 0xf97316 }));
+  dot.position.set(0.76, 0, 0);
+  group.add(dot);
+
+  // purple cap on the pointy end, matching the trail marker
+  const cap = new THREE.Mesh(new THREE.SphereGeometry(0.07, 16, 8), new THREE.MeshStandardMaterial({ color: 0x6d28d9 }));
+  cap.position.set(0, 1.25, 0);
+  group.add(cap);
+
+  return group;
+}
+
+// rowQuat: logged Euler angles (degrees) -> quaternion
+// 'YXZ' order = yaw (about vertical) first, then pitch, then roll
+function rowQuat(y, p, r) {
+  const d = Math.PI / 180;
+  const e = new THREE.Euler(MOUNT.pitchSign * p * d, MOUNT.yawSign * y * d, MOUNT.rollSign * r * d, 'YXZ');
+  return new THREE.Quaternion().setFromEuler(e);
+}
+
+// applyMountOffset: rotates the egg model to match the chosen mount and
+// recomputes which direction (in the sensor frame) is the pointy end
+function applyMountOffset() {
+  const d = Math.PI / 180;
+  const deg = MOUNT_PRESETS[replay.mount].deg;
+  const offset = new THREE.Euler(deg[0] * d, deg[1] * d, deg[2] * d);
+  replay.model.rotation.copy(offset);
+  replay.tipLocal = new THREE.Vector3(0, 1, 0).applyEuler(offset);
+}
+
+// setMount: called by the "Sensor mount" dropdown
+function setMount(key) {
+  if (!MOUNT_PRESETS[key] || !replay.ready) return;
+  replay.mount = key;
+  try { localStorage.setItem('eggMount', key); } catch (e) {}
+  applyMountOffset();
+  // rebuild the trail for the new pointy-end direction, keeping the current position
+  const keepPos = replay.pos;
+  updateReplay(replay.rows);
+  setReplayIndex(keepPos);
+}
+
+// updateReplay: called by render() with the rows currently on the charts
+function updateReplay(data) {
+  if (!initReplay()) return;
+  stopReplay();
+
+  replay.rows = data || [];
+  const n = replay.rows.length;
+
+  // orientation at every reading (a bad/blank row reuses the previous orientation)
+  let last = { y: 0, p: 0, r: 0 };
+  replay.quats = replay.rows.map(row => {
+    const y = parseFloat(row.Yaw), p = parseFloat(row.Pitch), r = parseFloat(row.Roll);
+    if (![y, p, r].some(isNaN)) last = { y, p, r };
+    return rowQuat(last.y, last.p, last.r);
+  });
+
+  // running total of how far the egg has turned (sum of each step's rotation angle)
+  replay.cumDeg = [0];
+  for (let i = 1; i < n; i++) {
+    replay.cumDeg.push(replay.cumDeg[i - 1] + replay.quats[i - 1].angleTo(replay.quats[i]) * 180 / Math.PI);
+  }
+
+  // where the pointy end points at each reading, as a point on the sphere
+  replay.tipPts = replay.quats.map(q => replay.tipLocal.clone().applyQuaternion(q).multiplyScalar(TRAIL_RADIUS));
+
+  // rebuild the two trail lines
+  [replay.trailGhost, replay.trailLive].forEach(line => {
+    if (line) { replay.scene.remove(line); line.geometry.dispose(); line.material.dispose(); }
+  });
+  replay.trailGhost = makeTrail(0.35);
+  replay.trailLive = makeTrail(1.0);
+  replay.scene.add(replay.trailGhost, replay.trailLive);
+
+  if (n) replay.startMarker.position.copy(replay.tipPts[0]);
+  replay.startMarker.visible = replay.tipMarker.visible = replay.axisLine.visible = n > 0;
+
+  const slider = document.getElementById('replaySlider');
+  slider.max = Math.max(0, n - 1);
+  replay.lastIdx = -1;
+  setReplayIndex(0);
+  if (!n) document.getElementById('rTime').textContent = 'No readings in this period';
+}
+
+// makeTrail: line through every tip point, colored blue (start) -> orange (end)
+function makeTrail(opacity) {
+  const n = replay.tipPts.length;
+  const geo = new THREE.BufferGeometry().setFromPoints(n ? replay.tipPts : [new THREE.Vector3()]);
+  const colors = new Float32Array(Math.max(n, 1) * 3);
+  const a = new THREE.Color(COLOR_START), b = new THREE.Color(COLOR_END), c = new THREE.Color();
+  for (let i = 0; i < n; i++) {
+    c.copy(a).lerp(b, n > 1 ? i / (n - 1) : 0);
+    colors.set([c.r, c.g, c.b], i * 3);
+  }
+  geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+  return new THREE.Line(geo, new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, opacity }));
+}
+
+// setReplayIndex: move the egg to a (possibly fractional) reading index
+function setReplayIndex(pos) {
+  const n = replay.quats.length;
+  if (!replay.ready || !n) return;
+  replay.pos = Math.max(0, Math.min(n - 1, pos));
+  applyPose();
+}
+
+// applyPose: rotate the egg, move markers, update readout + chart markers
+function applyPose() {
+  const n = replay.quats.length;
+  const i = Math.floor(replay.pos);
+  const j = Math.min(i + 1, n - 1);
+  const f = replay.pos - i;
+
+  // blend between neighboring readings for smooth motion
+  const q = replay.quats[i].clone().slerp(replay.quats[j], f);
+  replay.sensorFrame.quaternion.copy(q);
+
+  const tip = replay.tipLocal.clone().applyQuaternion(q).multiplyScalar(TRAIL_RADIUS);
+  replay.tipMarker.position.copy(tip);
+  replay.axisLine.geometry.setFromPoints([new THREE.Vector3(), tip]);
+
+  // bright trail only shows the path traveled so far
+  replay.trailLive.geometry.setDrawRange(0, i + 1);
+
+  document.getElementById('replaySlider').value = replay.pos;
+
+  // text readout and chart markers only need updating when the reading changes
+  if (i !== replay.lastIdx) {
+    replay.lastIdx = i;
+    updateReadout(i);
+    Object.values(charts).forEach(c => c.draw());
+  }
+}
+
+function updateReadout(i) {
+  const row = replay.rows[i];
+  const n = replay.rows.length;
+  const deg = v => isNaN(parseFloat(v)) ? '—' : parseFloat(v).toFixed(1) + '°';
+  document.getElementById('rTime').textContent = `${row.Date} ${row.Time}`;
+  document.getElementById('rReading').textContent = '#' + (row.Reading ?? '—');
+  document.getElementById('rProgress').textContent = `${i + 1} / ${n}`;
+  document.getElementById('rYaw').textContent = deg(row.Yaw);
+  document.getElementById('rPitch').textContent = deg(row.Pitch);
+  document.getElementById('rRoll').textContent = deg(row.Roll);
+  // single-angle difference between orientation now and at the start
+  document.getElementById('rTilt').textContent = (replay.quats[0].angleTo(replay.quats[i]) * 180 / Math.PI).toFixed(1) + '°';
+  // every turn added up, even ones that later cancel out
+  document.getElementById('rTotal').textContent = replay.cumDeg[i].toFixed(1) + '°';
+}
+
+// playback controls
+function toggleReplay() {
+  const n = replay.quats.length;
+  if (!n) return;
+  if (!replay.playing && replay.pos >= n - 1) replay.pos = 0;  // restart from the beginning
+  replay.playing = !replay.playing;
+  updatePlayBtn();
+}
+function stopReplay() { replay.playing = false; updatePlayBtn(); }
+function updatePlayBtn() {
+  const btn = document.getElementById('replayPlay');
+  if (btn) btn.textContent = replay.playing ? '⏸ Pause' : '▶ Play';
+}
+
+// replayLoop: runs every animation frame -- advances playback and redraws
+function replayLoop(ts) {
+  requestAnimationFrame(replayLoop);
+  const dt = replay.lastTs ? (ts - replay.lastTs) / 1000 : 0;
+  replay.lastTs = ts;
+  if (document.getElementById('main').style.display === 'none') return;  // dashboard hidden
+
+  if (replay.playing && replay.quats.length > 1) {
+    const speed = parseFloat(document.getElementById('replaySpeed').value);  // readings per second
+    let p = replay.pos + speed * Math.min(dt, 0.1);
+    if (p >= replay.quats.length - 1) { p = replay.quats.length - 1; stopReplay(); }
+    replay.pos = p;
+    applyPose();
+  }
+
+  updateCamera();
+  replay.renderer.render(replay.scene, replay.camera);
+}
+
+// simple orbit camera: drag to rotate, scroll/pinch-wheel to zoom
+function setupOrbit(el) {
+  let drag = null;
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  el.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY }; el.setPointerCapture(e.pointerId); });
+  el.addEventListener('pointermove', e => {
+    if (!drag) return;
+    replay.cam.az -= (e.clientX - drag.x) * 0.01;
+    replay.cam.el = clamp(replay.cam.el + (e.clientY - drag.y) * 0.01, -1.4, 1.4);
+    drag = { x: e.clientX, y: e.clientY };
+  });
+  const end = () => { drag = null; };
+  el.addEventListener('pointerup', end);
+  el.addEventListener('pointercancel', end);
+  el.addEventListener('wheel', e => {
+    e.preventDefault();
+    replay.cam.r = clamp(replay.cam.r * (1 + e.deltaY * 0.001), 3.5, 15);
+  }, { passive: false });
+}
+function updateCamera() {
+  const { az, el, r } = replay.cam;
+  replay.camera.position.set(r * Math.cos(el) * Math.sin(az), r * Math.sin(el), r * Math.cos(el) * Math.cos(az));
+  replay.camera.lookAt(0, 0, 0);
+}
+function resetCamera() { replay.cam = { az: 0.8, el: 0.45, r: 7 }; }
+
+function resizeReplay() {
+  if (!replay.ready) return;
+  const host = document.getElementById('eggView');
+  const w = host.clientWidth, h = host.clientHeight;
+  if (!w || !h) return;
+  replay.renderer.setSize(w, h);
+  replay.camera.aspect = w / h;
+  replay.camera.updateProjectionMatrix();
+}
+</script>
+</body>
+</html>
