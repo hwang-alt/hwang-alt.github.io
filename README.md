@@ -11,14 +11,5 @@ Static site for GitHub Pages. It's plain HTML/CSS/JS with no build step.
 ## Before you publish: fill these in
 - [ ] **Images:** see below. Any image that's missing shows a labeled placeholder, so nothing looks broken in the meantime.
 
-## Images still needed
-Every other page has its photos. Add these when you have them (anything missing shows a placeholder):
-
-**Battery pack:** `images/rev-battery-pack/` — `hero.jpg`, `render-1.jpg`, `render-2.jpg`, `final-assembly.jpg`, `prototype-1.jpg`, `prototype-2.jpg`
-
-**Wind turbine test rig:** `images/wind-turbine-test-rig/` — `hero.jpg`, `rig-photo.jpg`, `electronics-diagram.png`, `sweep-plot.png`, `dashboard.png`
-
-Resize photos to ~1600 px wide before committing.
-
 ## Editing
 Each page is a plain HTML file in `projects/`. Edit the text directly. Styling is in `assets/style.css`.
