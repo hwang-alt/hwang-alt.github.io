@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Wind Turbine Generator Test Rig · Aiden Hwang</title>
-<meta name="description" content="Electrical and control system for a motor-driven generator test rig: PWM sweeps, closed-loop RPM hold, a switched 48 Ω load and live browser telemetry.">
-<meta property="og:title" content="Wind Turbine Generator Test Rig · Aiden Hwang">
-<meta property="og:description" content="Electrical and control system for a motor-driven generator test rig: PWM sweeps, closed-loop RPM hold, a switched 48 Ω load and live browser telemetry.">
+<title>TORQ: Portable Generator Test Rig · Aiden Hwang</title>
+<meta name="description" content="A portable benchtop rig that spins Rice Wind Energy&#x27;s three-phase generator to 3,300 rpm and automatically maps voltage, current and power vs. speed.">
+<meta property="og:title" content="TORQ: Portable Generator Test Rig · Aiden Hwang">
+<meta property="og:description" content="A portable benchtop rig that spins Rice Wind Energy&#x27;s three-phase generator to 3,300 rpm and automatically maps voltage, current and power vs. speed.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&family=Roboto+Condensed:wght@400;700&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -23,7 +23,7 @@
       <li><a href="../index.html">About</a></li>
       <li class="has-menu">
         <button class="dropdown active" aria-expanded="false" aria-haspopup="true">Projects <span class="caret"></span></button>
-        <ul class="menu"><li><a href="../projects/rev-battery-pack.html">REV Battery Pack<small>Rice Electric Vehicle</small></a></li><li><a href="../projects/wind-turbine-test-rig.html">Wind Turbine Test Rig<small>Rice Wind Energy</small></a></li><li><a href="../projects/trojan-egg.html">The Trojan Egg<small>SEED 2026</small></a></li><li><a href="../projects/responspill.html">ResponsiPill<small>SEED 2026</small></a></li><li><a href="../projects/wifi-rally-car.html">Wi-Fi Rally Car<small>EDES 301</small></a></li><li><a href="../projects/l1-rocket.html">L1 Rocket: Horizon Line<small>High-power rocketry</small></a></li><li><a href="../projects/composite-oven.html">Composite Curing Oven<small>EDES 120</small></a></li><li><a href="../projects/prototyping-fabrication.html">Prototyping & Fabrication<small>EDES 210</small></a></li><li><a class="all" href="../projects/index.html">All projects →</a></li></ul>
+        <ul class="menu"><li><a href="../projects/rev-battery-pack.html">REV Battery Pack<small>Rice Electric Vehicle</small></a></li><li><a href="../projects/brake-rotor.html">FSAE Brake Rotor<small>Rice Racing</small></a></li><li><a href="../projects/wind-turbine-test-rig.html">TORQ Generator Test Rig<small>OEDK</small></a></li><li><a href="../projects/trojan-egg.html">The Trojan Egg<small>SEED 2026</small></a></li><li><a href="../projects/responspill.html">ResponsiPill<small>SEED 2026</small></a></li><li><a href="../projects/wifi-rally-car.html">Wi-Fi Rally Car<small>EDES 301</small></a></li><li><a href="../projects/l1-rocket.html">L1 Rocket: Horizon Line<small>High-power rocketry</small></a></li><li><a href="../projects/composite-oven.html">Composite Curing Oven<small>EDES 120</small></a></li><li><a href="../projects/prototyping-fabrication.html">Prototyping & Fabrication<small>EDES 210</small></a></li><li><a class="all" href="../projects/index.html">All projects →</a></li></ul>
       </li>
       <li><a href="../resume.pdf">Resume</a></li>
       <li><a href="../index.html#contact">Contact</a></li>
@@ -32,37 +32,68 @@
 </header>
 <main>
 
-<header class="banner" data-file="images/wind-turbine-test-rig/hero.jpg">
-  <img src="../images/wind-turbine-test-rig/hero.jpg" alt="Test rig">
+<header class="banner " data-file="images/wind-turbine-test-rig/hero.jpg">
+  <img src="../images/wind-turbine-test-rig/hero.jpg" alt="TORQ rig running a sweep from the browser dashboard">
   <div class="wrap banner-inner">
-    <div class="crumbs"><a href="index.html">Projects</a> / Wind Turbine Test Rig</div>
-    <div class="eyebrow">Rice Wind Energy · DOE Collegiate Wind Competition</div>
-    <h1>Wind Turbine Generator Test Rig</h1>
-    <p class="lede">A bench rig that spins the team's turbine generator through its full speed range and records the output. It produces the voltage–speed curve needed to size the load and controls, without waiting for wind-tunnel time.</p>
+    <div class="crumbs"><a href="index.html">Projects</a> / TORQ Generator Test Rig</div>
+    <div class="eyebrow">OEDK · Rice Wind Energy · DOE Collegiate Wind Competition</div>
+    <h1>TORQ: Portable Generator Test Rig</h1>
+    <p class="lede">A portable, adjustable benchtop rig that spins Rice Wind Energy's custom three-phase generator and automatically maps its voltage, current and power against speed. Setup takes minutes, where it used to take a full day.</p>
     <div class="row"><span class="status">In progress</span> <span class="tag">Nov 2026 – present</span></div>
   </div>
 </header>
 <div class="wrap">
   <div class="p-layout">
-    <article class="p-main"><section class="reveal"><h2><span class="num">01</span>Why a test rig</h2>
-<p>For the DOE Collegiate Wind Competition, the team needs to know how its generator behaves across its whole speed range before the turbine ever sees wind. The rig replaces the rotor with a motor, so the generator can be driven at any speed on the bench, safely and repeatably, while its output is logged.</p>
-<div class="figs one"><figure><div class="frame" data-file="images/wind-turbine-test-rig/rig-photo.jpg"><img src="../images/wind-turbine-test-rig/rig-photo.jpg" alt="Rig assembly" loading="lazy"></div><figcaption>Rig assembly</figcaption></figure></div></section><section class="reveal"><h2><span class="num">02</span>System design</h2>
+    <article class="p-main"><section class="reveal"><h2><span class="num">01</span>Struggles of testing</h2>
+<p>Rice Wind Energy is preparing for the U.S. Department of Energy's Collegiate Wind Competition, where generator performance is critical to how the turbine is scored. Testing the team's custom generator was:</p>
 <ul>
-  <li><b>Drive:</b> a Kraken X60 brushless motor, commanded by PWM, couples to the generator shaft and spins it past 3000&nbsp;rpm.</li>
-  <li><b>Controller:</b> a Seeed XIAO ESP32-C6 generates the PWM, reads speed, and runs the sweep. It replaced an earlier Arduino Nano, and its built-in Wi-Fi runs the dashboard.</li>
-  <li><b>Measurement:</b> an INA228 power monitor reads the generator's rectified voltage and current on one I²C bus. It replaced a separate ACS712 Hall-effect current sensor.</li>
-  <li><b>Load:</b> a PWM-switched 48&nbsp;Ω variable load with flyback protection lets the firmware set how hard the generator is loaded.</li>
-  <li><b>Safety:</b> the firmware shuts the rig down on overvoltage, overcurrent, heatsink overtemperature or overspeed.</li>
+  <li><b>Time-consuming:</b> nearly a full day to set up and another to test.</li>
+  <li><b>Inconsistent:</b> speed was adjusted by hand, so tests weren't repeatable.</li>
+  <li><b>Immobile:</b> the setup couldn't easily be moved.</li>
 </ul>
-<div class="figs one"><figure class="light"><div class="frame" data-file="images/wind-turbine-test-rig/electronics-diagram.png"><img src="../images/wind-turbine-test-rig/electronics-diagram.png" alt="Electronics block diagram" loading="lazy"></div><figcaption>Electronics block diagram</figcaption></figure></div></section><section class="reveal"><h2><span class="num">03</span>Sweep strategy</h2>
-<p>The firmware has two test modes. A <b>PWM step sweep</b> raises the drive duty cycle in small, open-loop steps, lets the speed settle, and logs rpm, voltage, current and power at each step until the speed passes the test limit. Ramping gradually avoids the jolts and current spikes a sudden setpoint jump would put on the drive motor. A <b>closed-loop RPM hold</b> keeps the generator at one speed so it can be loaded and measured at a steady operating point.</p>
-<div class="callout">Each sweep produces one curve of rectified voltage, current and power against rpm. That's the curve used to match the generator to the turbine's load and power electronics.</div>
-<div class="figs one"><figure class="light"><div class="frame" data-file="images/wind-turbine-test-rig/sweep-plot.png"><img src="../images/wind-turbine-test-rig/sweep-plot.png" alt="Sample sweep: rectified voltage vs. rpm" loading="lazy"></div><figcaption>Sample sweep: rectified voltage vs. rpm</figcaption></figure></div></section><section class="reveal"><h2><span class="num">04</span>Monitoring dashboard</h2>
-<p>A browser dashboard shows live rpm and electrical telemetry, runs sweeps and holds, and exports the results as CSV, all from a laptop at a safe distance from the spinning hardware.</p>
-<div class="figs one"><figure class="light"><div class="frame" data-file="images/wind-turbine-test-rig/dashboard.png"><img src="../images/wind-turbine-test-rig/dashboard.png" alt="Live monitoring and sweep dashboard" loading="lazy"></div><figcaption>Live monitoring and sweep dashboard</figcaption></figure></div></section></article>
-    <aside class="aside"><div class="panel"><h3>At a glance</h3><dl class="spec"><div><dt>Timeline</dt><dd>Nov 2026 – present</dd></div><div><dt>Speed range</dt><dd>0 – 3000+ rpm</dd></div><div><dt>Drive motor</dt><dd>Kraken X60 (PWM)</dd></div><div><dt>Controller</dt><dd>Seeed XIAO ESP32-C6</dd></div><div><dt>Sensing</dt><dd>INA228 power monitor</dd></div><div><dt>Firmware</dt><dd>C++ · PlatformIO</dd></div><div><dt>Load</dt><dd>PWM-switched 48 Ω, flyback-protected</dd></div><div><dt>Output</dt><dd>RPM, V, I, P · CSV export</dd></div></dl></div><div class="panel"><h3>Skills</h3><ul class="tags"><li class="tag">Embedded systems</li><li class="tag">Test & measurement</li><li class="tag">Motor control</li><li class="tag">Power electronics</li><li class="tag">Data logging</li></ul></div></aside>
+<div class="callout"><b>Mission:</b> design and build a portable, adjustable benchtop testing rig that simplifies performance testing and expands data collection for Rice Wind Energy's custom three-phase generator.</div>
+<div class="figs one"><figure><div class="frame" data-file="images/wind-turbine-test-rig/prototype.jpg"><img src="../images/wind-turbine-test-rig/prototype.jpg" alt="Early bench prototype: motor, e-stop and breadboard controls" loading="lazy"></div><figcaption>Early bench prototype: motor, e-stop and breadboard controls</figcaption></figure></div></section><section class="reveal"><h2><span class="num">02</span>Mechanical design</h2>
+<p>A Kraken X60 motor in the primary housing drives the generator through a <b>custom Kraken adapter</b> and a <b>spider coupler</b> on a 12&nbsp;mm rod. The generator bolts to an adapter plate held by an outer brace and a bearing mount. The rig takes shafts from 10 to 15&nbsp;mm and generators from 5 to 9&nbsp;in. A shaft collar with reflective tape gives the IR tachometer something to read.</p>
+<div class="figs"><figure class="light"><div class="frame" data-file="images/wind-turbine-test-rig/cad-exploded.png"><img src="../images/wind-turbine-test-rig/cad-exploded.png" alt="Exploded CAD: housing, coupler, generator adapter, outer brace, bearing mount" loading="lazy"></div><figcaption>Exploded CAD: housing, coupler, generator adapter, outer brace, bearing mount</figcaption></figure><figure class="light"><div class="frame" data-file="images/wind-turbine-test-rig/cad-parts.png"><img src="../images/wind-turbine-test-rig/cad-parts.png" alt="Custom Kraken adapter, shaft collar with reflective tape, and the heatsink enclosure" loading="lazy"></div><figcaption>Custom Kraken adapter, shaft collar with reflective tape, and the heatsink enclosure</figcaption></figure><figure><div class="frame" data-file="images/wind-turbine-test-rig/kraken-adapter.jpg"><img src="../images/wind-turbine-test-rig/kraken-adapter.jpg" alt="Kraken X60 with the custom adapter and shaft" loading="lazy"></div><figcaption>Kraken X60 with the custom adapter and shaft</figcaption></figure></div></section><section class="reveal"><h2><span class="num">03</span>Electronics &amp; controls (my focus)</h2>
+<ul>
+  <li><b>Drive:</b> a XIAO ESP32-C6 commands the Kraken X60 over PWM through a WCP adapter. A TCRT5000 IR sensor reads shaft speed off the reflective tape.</li>
+  <li><b>Measurement:</b> an INA228 power monitor reads the generator's rectified voltage and current after an SQL50A bridge rectifier. The first build used an INA260 limited to 33&nbsp;V, and the INA228 raises that to 85&nbsp;V.</li>
+  <li><b>Load:</b> four 12&nbsp;Ω, 100&nbsp;W resistors in series make a 48&nbsp;Ω load on a finned heatsink. An opto-isolated FR120N MOSFET switches it by PWM, with a flyback diode for protection.</li>
+  <li><b>Firmware safety:</b> automatic shutoff on overvoltage, overcurrent, heatsink overtemperature or overspeed, plus a manual e-stop.</li>
+</ul>
+<div class="figs one"><figure class="light"><div class="frame" data-file="images/wind-turbine-test-rig/wiring.png"><img src="../images/wind-turbine-test-rig/wiring.png" alt="Wiring diagram: XIAO, INA228, Kraken, tach, MOSFET load and bridge" loading="lazy"></div><figcaption>Wiring diagram: XIAO, INA228, Kraken, tach, MOSFET load and bridge</figcaption></figure></div></section><section class="reveal"><h2><span class="num">04</span>Sweep &amp; hold modes</h2>
+<p>The browser dashboard connects to the rig over USB with Web Serial. It has two test modes:</p>
+<ul>
+  <li><b>PWM step sweep:</b> raises the drive signal in small open-loop steps (for example 20&nbsp;µs at a time), settles and averages at each one, and stops once speed passes the target. Ramping gradually avoids the jolts a sudden setpoint jump would cause.</li>
+  <li><b>Closed-loop RPM hold:</b> locks the generator at one speed (here 2,494 of 2,500&nbsp;rpm) so a point can be recorded under load.</li>
+</ul>
+<p>Every run plots live speed and voltage, builds voltage- and power-vs-rpm curves, and exports CSV. Old runs can be overlaid for comparison.</p>
+<div class="stats">
+  <div><b>~31 V</b><span>rectified at ~2,950 rpm</span></div>
+  <div><b>~46 W</b><span>at ~2,950 rpm</span></div>
+  <div><b>1,742 µs</b><span>PWM to hold 2,500 rpm</span></div>
+</div>
+<div class="figs"><figure class="light"><div class="frame" data-file="images/wind-turbine-test-rig/dashboard.png"><img src="../images/wind-turbine-test-rig/dashboard.png" alt="Dashboard: a sweep, then holding 2,500 rpm, with voltage- and power-vs-rpm curves" loading="lazy"></div><figcaption>Dashboard: a sweep, then holding 2,500 rpm, with voltage- and power-vs-rpm curves</figcaption></figure><figure class="video"><div class="frame"><video controls playsinline preload="none" poster="../images/wind-turbine-test-rig/torq-demo-poster.jpg"><source src="../files/torq-demo.mp4" type="video/mp4"></video></div><figcaption>Demo: running the rig from the dashboard</figcaption></figure></div></section><section class="reveal"><h2><span class="num">05</span>Solution testing</h2>
+<table class="criteria">
+<tr><th>Criterion</th><th>Target</th><th>Result</th></tr>
+<tr><td>Mounting time</td><td>&lt; 10 min</td><td><span class="res ok">Met</span> 5 new users averaged 8.6 min, all at or under the goal.</td></tr>
+<tr><td>Safety</td><td>50 V / 3 A + e-stop</td><td><span class="res ok">Met</span> The emergency shutoff trips at 33 V or 3 A. The limit can be raised once the higher-voltage sensor is in.</td></tr>
+<tr><td>Vibration</td><td>≤ 1.8 mm/s</td><td><span class="res ok">Met</span> 0.4 mm/s average, 1.65 peak near 1,700 rpm (likely the housing's natural frequency).</td></tr>
+<tr><td>Portability</td><td>&lt; 35 lb · 16 in cube</td><td><span class="res part">Partial</span> 27.8 lb, but 21 × 15 × 12 in with the power supply.</td></tr>
+<tr><td>Accuracy</td><td>±2.5 V · ±50 mA · ±100 rpm</td><td><span class="res part">Partial</span> Max errors were 94%, 60% and 90% of the allowance, tested to 3,300 rpm, 33 V and 0.42 A. Full range comes after the INA228 upgrade.</td></tr>
+<tr><td>Longevity</td><td>&gt; 100 h</td><td><span class="res part">Partial</span> 10 cycles to 3,200 rpm and 5 full-system cycles with 0 failures so far.</td></tr>
+</table>
+<div class="figs one"><figure class="light"><div class="frame" data-file="images/wind-turbine-test-rig/testing-results.png"><img src="../images/wind-turbine-test-rig/testing-results.png" alt="Solution testing results from the showcase poster" loading="lazy"></div><figcaption>Solution testing results from the showcase poster</figcaption></figure></div></section><section class="reveal"><h2><span class="num">06</span>Next steps</h2>
+<ul>
+  <li><b>Coupling:</b> more shaft and bearing-block sizes, plus a clamping or collet coupler that transfers more torque.</li>
+  <li><b>Vibration:</b> fix the peak near 1,700&nbsp;rpm by stiffening the frame and improving alignment.</li>
+  <li><b>Mounting:</b> one adjustable clamp, so generators no longer need swapped parts.</li>
+  <li><b>Electronics:</b> the INA228 upgrade to 85&nbsp;V, hardware surge protection, cleaner wiring and a smaller enclosure.</li>
+</ul>
+<div class="figs one"><figure><div class="frame" data-file="images/wind-turbine-test-rig/poster.jpg"><img src="../images/wind-turbine-test-rig/poster.jpg" alt="Showcase poster" loading="lazy"></div><figcaption>Showcase poster</figcaption></figure></div></section></article>
+    <aside class="aside"><div class="panel logo"><img src="../images/wind-turbine-test-rig/torq-logo.png" alt="TORQ"></div><div class="panel"><h3>At a glance</h3><dl class="spec"><div><dt>Timeline</dt><dd>Nov 2026 – present</dd></div><div><dt>Partner</dt><dd>Rice Wind Energy (CWC)</dd></div><div><dt>My role</dt><dd>Electrical &amp; controls</dd></div><div><dt>Drive</dt><dd>Kraken X60 (PWM)</dd></div><div><dt>Controller</dt><dd>Seeed XIAO ESP32-C6</dd></div><div><dt>Sensing</dt><dd>INA228 V/I/P · TCRT5000 tach</dd></div><div><dt>Load</dt><dd>4 × 12 Ω = 48 Ω, FR120N PWM</dd></div><div><dt>Tested range</dt><dd>3,300 rpm</dd></div><div><dt>Weight</dt><dd>27.8 lb</dd></div></dl></div><div class="panel"><h3>Team</h3><ul class="plain"><li>Ansel Rosato</li><li><b>Aiden Hwang</b></li><li>Jesse Xu</li><li>Owen Button</li></ul></div><div class="panel links"><h3>Links</h3><a href="../files/torq-poster.pdf" target="_blank" rel="noopener">Showcase poster (PDF)</a><a href="../files/torq-demo.mp4" target="_blank" rel="noopener">Demo video (MP4)</a></div><div class="panel"><h3>Skills</h3><ul class="tags"><li class="tag">Embedded systems</li><li class="tag">Test & measurement</li><li class="tag">Motor control</li><li class="tag">Power electronics</li><li class="tag">Web dashboard</li><li class="tag">CAD</li></ul></div></aside>
   </div>
-  <nav class="pager"><a class="prev" href="rev-battery-pack.html"><small>← Previous</small>Rice Electric Vehicle Battery Pack</a><a class="next" href="trojan-egg.html"><small>Next →</small>SEED: The Trojan Egg</a></nav>
+  <nav class="pager"><a class="prev" href="brake-rotor.html"><small>← Previous</small>Rice Racing: FSAE Front Brake Rotor</a><a class="next" href="trojan-egg.html"><small>Next →</small>SEED: The Trojan Egg</a></nav>
 </div>
 </main>
 
