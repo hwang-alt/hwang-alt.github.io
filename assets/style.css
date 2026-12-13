@@ -234,6 +234,11 @@ p { margin: 0 0 1em; }
 /* figures */
 .figs { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); margin: 22px 0 6px; }
 .figs.one { grid-template-columns: 1fr; }
+.figs.two { grid-template-columns: 1fr 1fr; }
+.figs figure.wide { grid-column: 1 / -1; }
+.figs figure.wide .frame { display: flex; justify-content: center; background: #000; }
+.figs figure.wide img { width: 100%; max-height: 720px; object-fit: contain; }
+@media (max-width: 600px) { .figs.two { grid-template-columns: 1fr; } }
 figure { margin: 0; }
 figure .frame { border-radius: 10px; overflow: hidden; border: 1px solid var(--line); background: var(--card); position: relative; }
 figure img { width: 100%; height: auto; }
