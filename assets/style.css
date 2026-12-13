@@ -316,3 +316,12 @@ figure.light .frame { background: #fff; }
 .figs.one figure .frame { display: flex; justify-content: center; }
 .figs.one figure img { width: auto; max-width: 100%; max-height: 560px; }
 .figs figure:not(.video) img { max-height: 560px; object-fit: contain; }
+
+/* embedded manuals */
+.manuals { display: grid; gap: 18px; margin: 22px 0 6px; }
+.manual { border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--card); }
+.manual-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--line); }
+.manual-head span { font-family: var(--mono); font-size: .72rem; text-transform: uppercase; letter-spacing: .14em; color: var(--muted); }
+.manual-head .btn { margin: 0; }
+.manual iframe { display: block; width: 100%; height: 820px; border: 0; background: #fff; }
+@media (max-width: 600px) { .manual iframe { height: 520px; } }
