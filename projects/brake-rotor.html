@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Rice Racing: FSAE Front Brake Rotor · Aiden Hwang</title>
-<meta name="description" content="Redesigned the front brake rotor with coupled transient-thermal and structural FEA across six geometries; the 7 in slotted rotor ran 26 K cooler in endurance.">
-<meta property="og:title" content="Rice Racing: FSAE Front Brake Rotor · Aiden Hwang">
-<meta property="og:description" content="Redesigned the front brake rotor with coupled transient-thermal and structural FEA across six geometries; the 7 in slotted rotor ran 26 K cooler in endurance.">
+<title>Rice Racing RR01: FSAE Front Brake Rotor · Aiden Hwang</title>
+<meta name="description" content="Design justification for the front brake rotor on Rice Racing&#x27;s first car: three parametric 4140 rotors compared through hand calcs and 60-cycle Ansys endurance runs.">
+<meta property="og:title" content="Rice Racing RR01: FSAE Front Brake Rotor · Aiden Hwang">
+<meta property="og:description" content="Design justification for the front brake rotor on Rice Racing&#x27;s first car: three parametric 4140 rotors compared through hand calcs and 60-cycle Ansys endurance runs.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&family=Roboto+Condensed:wght@400;700&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -32,50 +32,87 @@
 </header>
 <main>
 
-<header class="banner " data-file="images/brake-rotor/hero.jpg">
-  <img src="../images/brake-rotor/hero.jpg" alt="7 in slotted rotor, endurance run temperature">
+<header class="banner contain" data-file="images/brake-rotor/hero-rr01.png">
+  <img src="../images/brake-rotor/hero-rr01.png" alt="Rotor C after a single 1.3 g stop, Ansys transient thermal">
   <div class="wrap banner-inner">
     <div class="crumbs"><a href="index.html">Projects</a> / FSAE Brake Rotor</div>
-    <div class="eyebrow">Rice Racing · Formula SAE · Brake Rotor Team</div>
-    <h1>Rice Racing: FSAE Front Brake Rotor</h1>
-    <p class="lede">Redesigning Rice Racing's front brake rotor. I built a parametric SOLIDWORKS model, ran six geometries through coupled transient-thermal and static-structural Ansys simulations, and wrote the plan to waterjet the winner from pre-hardened 4140 steel.</p>
+    <div class="eyebrow">Rice Racing · Formula SAE · RR01 (2026–27)</div>
+    <h1>Rice Racing RR01: FSAE Front Brake Rotor</h1>
+    <p class="lede">Designing the front brake rotor for RR01, Rice Racing's first-ever car. I built the rotor as a parametric SOLIDWORKS model, picked the material, worked out the braking heat loads by hand, and ran three candidate geometries through single-stop and 60-cycle endurance transient-thermal simulations in Ansys.</p>
     <div class="row"><span class="status">In progress</span> <span class="tag">Mar 2026 – present</span></div>
   </div>
 </header>
 <div class="wrap">
   <div class="p-layout">
-    <article class="p-main"><section class="reveal"><h2><span class="num">01</span>The problem</h2>
-<p>A Formula SAE rotor has to be <b>light</b> (it's unsprung, rotating mass), shed <b>heat</b> from the pads over repeated stops, and fit a <b>tight envelope</b>: under 7&nbsp;in in diameter, with mounting holes on a 50&nbsp;mm radius set by the suspension team. I built the rotor as a parametric SOLIDWORKS part driven by global variables. Suppressing features switches it between the slotted and filled versions.</p>
-<div class="figs one"><figure class="light"><div class="frame" data-file="images/brake-rotor/sw-global-variables.png"><img src="../images/brake-rotor/sw-global-variables.png" alt="SOLIDWORKS global variables that drive the rotor geometry" loading="lazy"></div><figcaption>SOLIDWORKS global variables that drive the rotor geometry</figcaption></figure></div></section><section class="reveal"><h2><span class="num">02</span>Load cases</h2>
-<p>I worked out the braking loads from vehicle mass, center-of-gravity height and weight transfer. Those gave the heat flux into the pad track and the pad and line pressures for three runs:</p>
+    <article class="p-main"><section class="reveal"><h2><span class="num">01</span>Goals and constraints</h2>
+<p>RR01 is Rice Racing's first car, so the team's goals for Michigan 2027 are simply to <b>pass technical inspection</b> and <b>score points in every event</b>. Speed isn't the priority; finishing is. That set three principles for the rotor:</p>
 <ul>
-  <li><b>Run A:</b> a single 1.3&nbsp;g stop from 16&nbsp;m/s.</li>
-  <li><b>Run B:</b> autocross, 10 cycles of 30 → 15&nbsp;mph at 90% braking.</li>
-  <li><b>Run C:</b> endurance, 20 cycles of 30 → 15&nbsp;mph at 90% braking.</li>
+  <li><b>Reliability</b> over light weight.</li>
+  <li><b>Ease of manufacturing</b> with the tools and budget we have.</li>
+  <li><b>Compatibility</b> with the suspension and upright package.</li>
 </ul>
-<p>Each run is a transient thermal analysis with convection and radiation, coupled into a static-structural analysis for thermal stress and deformation. I wrote up the whole setup as a step-by-step workflow so the team can reuse it on future rotors.</p>
-</section><section class="reveal"><h2><span class="num">03</span>Six geometries, endurance run</h2>
-<p>I ran every candidate through all three load cases. Here's the endurance-run (Run C) temperature at the end of 20 cycles for each design:</p>
-<div class="figs"><figure><div class="frame" data-file="images/brake-rotor/geo-slotted.jpg"><img src="../images/brake-rotor/geo-slotted.jpg" alt="Slotted, full size: 328 °C max" loading="lazy"></div><figcaption>Slotted, full size: 328 °C max</figcaption></figure><figure><div class="frame" data-file="images/brake-rotor/geo-filled.jpg"><img src="../images/brake-rotor/geo-filled.jpg" alt="Filled, full size: 302 °C max" loading="lazy"></div><figcaption>Filled, full size: 302 °C max</figcaption></figure><figure><div class="frame" data-file="images/brake-rotor/geo-thin-slotted.jpg"><img src="../images/brake-rotor/geo-thin-slotted.jpg" alt="Thin slotted: 335 °C max" loading="lazy"></div><figcaption>Thin slotted: 335 °C max</figcaption></figure><figure><div class="frame" data-file="images/brake-rotor/geo-thin-filled.jpg"><img src="../images/brake-rotor/geo-thin-filled.jpg" alt="Thin filled: 338 °C max" loading="lazy"></div><figcaption>Thin filled: 338 °C max</figcaption></figure><figure><div class="frame" data-file="images/brake-rotor/geo-7in-filled.jpg"><img src="../images/brake-rotor/geo-7in-filled.jpg" alt="7 in filled: 337 °C max" loading="lazy"></div><figcaption>7 in filled: 337 °C max</figcaption></figure><figure><div class="frame" data-file="images/brake-rotor/geo-7in-slotted.jpg"><img src="../images/brake-rotor/geo-7in-slotted.jpg" alt="7 in slotted: 311 °C max" loading="lazy"></div><figcaption>7 in slotted: 311 °C max</figcaption></figure></div></section><section class="reveal"><h2><span class="num">04</span>Design selection: 7 in slotted</h2>
-<p>The full-size designs can't be cut from 8&nbsp;in stock, so the decision came down to the two 7&nbsp;in rotors. The slotted rotor wins on temperature and peak stress in every repeated-braking case. Slotting removes mass, which on its own would make the rotor hotter, but the extra slot wall area and the scalloped outer edge add enough convective and radiative cooling to more than make up for it.</p>
-<div class="stats">
-  <div><b>−25.8 K</b><span>endurance peak temp (311 vs 337 °C)</span></div>
-  <div><b>−20.4 K</b><span>endurance bulk temp</span></div>
-  <div><b>−6%</b><span>endurance peak stress</span></div>
-  <div><b>+7%</b><span>deformation (to watch)</span></div>
-</div>
+<p>The suspension team fixed the envelope: under 7&nbsp;in in diameter, with mounting holes centered 50&nbsp;mm from the axis. We run a Wilwood GP200 caliper inside 10&nbsp;in wheels. Wilwood calls for at least an 8&nbsp;in rotor, but several FSAE teams run smaller ones, and a 3D-printed and laser-cut prototype confirmed a 7&nbsp;in rotor fits and works.</p>
+</section><section class="reveal"><h2><span class="num">02</span>Parametric design</h2>
+<p>The rotor is one SOLIDWORKS part driven by global variables in the equations manager: outer and inner radius, mounting-hole distance and diameter, thickness, slot count, the margin between cut features and the edges, and an integer switch that suppresses the slots and/or relief holes. Changing a few numbers generates a new candidate, and the model updates in seconds if the suspension team changes an input. Thickness is held at ¼&nbsp;in for space, budget and pad fit.</p>
+<div class="figs one"><figure class="light"><div class="frame" data-file="images/brake-rotor/global-variables.png"><img src="../images/brake-rotor/global-variables.png" alt="Global variables in the SOLIDWORKS equations manager (baseline configuration)" loading="lazy"></div><figcaption>Global variables in the SOLIDWORKS equations manager (baseline configuration)</figcaption></figure></div></section><section class="reveal"><h2><span class="num">03</span>Material selection</h2>
+<p>I compared three materials other FSAE teams have used:</p>
 <table class="criteria">
-<tr><th>Run</th><th>Metric</th><th>Filled → Slotted</th></tr>
-<tr><td>A · single stop</td><td>Peak temperature</td><td>61.5 → 61.7 °C <span class="res part">Same</span></td></tr>
-<tr><td>B · autocross</td><td>Peak temperature</td><td>183.3 → 176.5 °C <span class="res ok">−6.8 K</span></td></tr>
-<tr><td>B · autocross</td><td>Peak von Mises</td><td>1167 → 1136 MPa <span class="res ok">−3%</span></td></tr>
-<tr><td>C · endurance</td><td>Peak temperature</td><td>337.1 → 311.3 °C <span class="res ok">−25.8 K</span></td></tr>
-<tr><td>C · endurance</td><td>Minimum (bulk) temp</td><td>169.8 → 149.4 °C <span class="res ok">−20.4 K</span></td></tr>
-<tr><td>C · endurance</td><td>Peak von Mises</td><td>2419 → 2285 MPa <span class="res ok">−6%</span></td></tr>
-<tr><td>C · endurance</td><td>Peak deformation</td><td>0.166 → 0.177 mm <span class="res miss">+7%</span></td></tr>
+<tr><th>Property</th><th>1018 mild steel</th><th>4140, heat treated</th><th>Gray cast iron (G2)</th></tr>
+<tr><td>Density</td><td>7,860 kg/m³</td><td>7,850 kg/m³</td><td>7,200 kg/m³</td></tr>
+<tr><td>Volumetric heat capacity</td><td>3.62 MJ/m³·K</td><td>3.80 MJ/m³·K</td><td>3.64 MJ/m³·K</td></tr>
+<tr><td>Thermal expansion</td><td>11.7 µm/m·K</td><td>12.2 µm/m·K</td><td>9.9 µm/m·K</td></tr>
+<tr><td>Yield strength</td><td>370 MPa</td><td>740 MPa</td><td>Brittle</td></tr>
+<tr><td>Tensile strength</td><td>440 MPa</td><td>930–1,080 MPa</td><td>276 MPa</td></tr>
+<tr><td>Hardness</td><td>126 HB</td><td>262–321 HB</td><td>183–269 HB</td></tr>
 </table>
-<div class="callout"><b>Reading the stresses honestly:</b> peak stresses of 1.1–2.4&nbsp;GPa exceed what pre-hardened 4140 can carry. They come from the linear-elastic model with fixed bolt holes, which blocks free thermal growth, so they're useful for comparing designs rather than as absolute values. Before any metal is cut, Run C will be re-run with cylindrical (radially free) supports, and the tab roots get fillets of at least 3&nbsp;mm, since the peak stress sits there in both designs.</div>
-<div class="figs"><figure><div class="frame" data-file="images/brake-rotor/7in-slotted-stress.jpg"><img src="../images/brake-rotor/7in-slotted-stress.jpg" alt="7 in slotted, endurance: equivalent stress (peak at a mounting-tab root)" loading="lazy"></div><figcaption>7 in slotted, endurance: equivalent stress (peak at a mounting-tab root)</figcaption></figure><figure><div class="frame" data-file="images/brake-rotor/7in-slotted-deformation.jpg"><img src="../images/brake-rotor/7in-slotted-deformation.jpg" alt="7 in slotted, endurance: total deformation" loading="lazy"></div><figcaption>7 in slotted, endurance: total deformation</figcaption></figure></div></section><section class="reveal"><h2><span class="num">05</span>Manufacturing plan</h2>
+<p>Mild steel is easy to machine but weaker thermally, and cast iron is lighter but brittle and prone to cracking. Since weight doesn't matter much for our goals, <b>heat-treated 4140</b> won: about double the yield strength of 1018, still workable, and available from a supplier at roughly $65 of material per rotor. For the simulations I used temperature-dependent conductivity and specific heat for 4140 from 22 to 600&nbsp;°C (Sarmiento et al.) and an emissivity of 0.52.</p>
+</section><section class="reveal"><h2><span class="num">04</span>Three candidate rotors</h2>
+<p>All three share the same envelope and mounting; only the cut features change.</p>
+<table class="criteria">
+<tr><th>Rotor</th><th>Mass</th><th>Moment of inertia</th><th>Pad contact area (both faces)</th></tr>
+<tr><td>A · filled</td><td>0.846 kg</td><td>48.8 kg·cm²</td><td>233.0 cm²</td></tr>
+<tr><td>B · fewer slots</td><td>0.780 kg</td><td>45.1 kg·cm²</td><td>208.3 cm²</td></tr>
+<tr><td>C · more slots</td><td>0.721 kg</td><td>41.7 kg·cm²</td><td>186.3 cm²</td></tr>
+</table>
+<div class="figs"><figure class="light"><div class="frame" data-file="images/brake-rotor/drawing-a.png"><img src="../images/brake-rotor/drawing-a.png" alt="Rotor A, filled" loading="lazy"></div><figcaption>Rotor A, filled</figcaption></figure><figure class="light"><div class="frame" data-file="images/brake-rotor/drawing-b.png"><img src="../images/brake-rotor/drawing-b.png" alt="Rotor B, fewer slots" loading="lazy"></div><figcaption>Rotor B, fewer slots</figcaption></figure><figure class="light"><div class="frame" data-file="images/brake-rotor/drawing-c.png"><img src="../images/brake-rotor/drawing-c.png" alt="Rotor C, more slots" loading="lazy"></div><figcaption>Rotor C, more slots</figcaption></figure></div></section><section class="reveal"><h2><span class="num">05</span>Heat loads by hand</h2>
+<p>Before simulating, I calculated how much heat goes into one front rotor, assuming a 320&nbsp;kg car with driver, a 1.3&nbsp;g stop and 65% of braking on the front axle. Heating power ramps down linearly from its initial value as the car slows, and the convection film coefficient follows h&nbsp;=&nbsp;10&nbsp;+&nbsp;3v.</p>
+<table class="criteria">
+<tr><th>Quantity</th><th>Single stop (16 → 0 m/s)</th><th>Endurance cycle (14 → 6 m/s)</th></tr>
+<tr><td>Time under braking</td><td>1.25 s</td><td>0.6 s, then 4 s cooling</td></tr>
+<tr><td>Vehicle kinetic energy lost</td><td>40,960 J</td><td>25,600 J</td></tr>
+<tr><td>Heat into one front rotor</td><td>13,312 J</td><td>8,320 J</td></tr>
+<tr><td>Initial heating power</td><td>21.2 kW</td><td>19.4 kW</td></tr>
+<tr><td>Initial heat flux (A / B / C)</td><td>0.91 / 1.02 / 1.14 MW/m²</td><td>0.83 / 0.93 / 1.04 MW/m²</td></tr>
+<tr><td>Film coefficient, start → end</td><td>58 → 10 W/m²·K</td><td>52 → 28 W/m²·K</td></tr>
+</table>
+<p>These became the time-varying heat flux, convection and radiation boundary conditions in Ansys, applied to both rotor faces.</p>
+</section><section class="reveal"><h2><span class="num">06</span>Single stop: 16 m/s to 0</h2>
+<p>One hard stop from top speed barely warms any of the rotors. Less material means less heat capacity, so temperature climbs as slots are added:</p>
+<table class="criteria">
+<tr><th>Rotor</th><th>Peak temperature</th><th>Peak average temperature</th></tr>
+<tr><td>A · filled</td><td>71.5 °C</td><td>53.9 °C</td></tr>
+<tr><td>B · fewer slots</td><td>77.4 °C</td><td>62.2 °C</td></tr>
+<tr><td>C · more slots</td><td>83.7 °C</td><td>61.9 °C</td></tr>
+</table>
+<div class="figs"><figure><div class="frame" data-file="images/brake-rotor/single-a-temp.jpg"><img src="../images/brake-rotor/single-a-temp.jpg" alt="Rotor A, single stop: 71.5 °C peak" loading="lazy"></div><figcaption>Rotor A, single stop: 71.5 °C peak</figcaption></figure><figure><div class="frame" data-file="images/brake-rotor/single-b-temp.jpg"><img src="../images/brake-rotor/single-b-temp.jpg" alt="Rotor B, single stop: 77.4 °C peak" loading="lazy"></div><figcaption>Rotor B, single stop: 77.4 °C peak</figcaption></figure><figure><div class="frame" data-file="images/brake-rotor/single-c-temp.jpg"><img src="../images/brake-rotor/single-c-temp.jpg" alt="Rotor C, single stop: 83.7 °C peak" loading="lazy"></div><figcaption>Rotor C, single stop: 83.7 °C peak</figcaption></figure></div></section><section class="reveal"><h2><span class="num">07</span>Endurance: 60 braking cycles</h2>
+<p>The endurance case repeats 0.6&nbsp;s of braking and 4&nbsp;s of cooling 60 times, a 276&nbsp;s transient with 27,000 time steps. Heat builds up cycle after cycle:</p>
+<table class="criteria">
+<tr><th>Rotor</th><th>Peak temperature</th><th>Peak average temperature</th><th>Peak heat flux</th></tr>
+<tr><td>A · filled</td><td>604.3 °C</td><td>541.3 °C</td><td>0.73 MW/m²</td></tr>
+<tr><td>B · fewer slots</td><td>613.1 °C</td><td>556.8 °C</td><td>0.89 MW/m²</td></tr>
+<tr><td>C · more slots</td><td>633.0 °C</td><td>567.7 °C</td><td>0.96 MW/m²</td></tr>
+</table>
+<p>To see where each rotor would level off, I fit T(t)&nbsp;=&nbsp;T<sub>∞</sub>&nbsp;−&nbsp;ΔT·e<sup>−kt</sup> to the peak and average temperature histories. The fits put the long-run peak limits at 685&nbsp;°C (A), 673&nbsp;°C (B) and 682&nbsp;°C (C).</p>
+<div class="figs two"><figure><div class="frame" data-file="images/brake-rotor/endur-a-temp.jpg"><img src="../images/brake-rotor/endur-a-temp.jpg" alt="Rotor A, end of endurance: 604 °C peak" loading="lazy"></div><figcaption>Rotor A, end of endurance: 604 °C peak</figcaption></figure><figure><div class="frame" data-file="images/brake-rotor/endur-b-temp.jpg"><img src="../images/brake-rotor/endur-b-temp.jpg" alt="Rotor B, end of endurance: 613 °C peak" loading="lazy"></div><figcaption>Rotor B, end of endurance: 613 °C peak</figcaption></figure><figure><div class="frame" data-file="images/brake-rotor/endur-c-temp.jpg"><img src="../images/brake-rotor/endur-c-temp.jpg" alt="Rotor C, end of endurance: 633 °C peak" loading="lazy"></div><figcaption>Rotor C, end of endurance: 633 °C peak</figcaption></figure><figure class="wide"><div class="frame" data-file="images/brake-rotor/peak-fit-compare.jpg"><img src="../images/brake-rotor/peak-fit-compare.jpg" alt="Exponential fits of peak temperature, extended past the simulated 60 cycles. Dots mark each rotor&#x27;s simulated maximum." loading="lazy"></div><figcaption>Exponential fits of peak temperature, extended past the simulated 60 cycles. Dots mark each rotor's simulated maximum.</figcaption></figure></div></section><section class="reveal"><h2><span class="num">08</span>Slots or no slots</h2>
+<p>Over the 60 simulated cycles the <b>filled rotor A ran coolest</b>, as expected from its extra mass. Extrapolated far beyond that, Rotor B levels off lowest, likely because its slots add surface area for convection and radiation, while Rotor C's lower mass outweighs its even larger surface area. That long-run extrapolation exaggerates a real endurance event, so I weight the simulated cycles more heavily.</p>
+<div class="stats">
+  <div><b>604 °C</b><span>Rotor A endurance peak, the lowest of the three</span></div>
+  <div><b>−29 K</b><span>A vs. C after 60 cycles</span></div>
+  <div><b>3.39 kg</b><span>all four rotors in design A</span></div>
+  <div><b>−0.50 kg</b><span>saving if all four used C</span></div>
+</div>
+<p>Racing and automotive experts we talked to point out that slots improve brake feel by clearing dust, gas and water from between pad and rotor, and they cut weight and rotating inertia. But every cutout is a possible crack site under thermal cycling, and slots shrink the rotor's capacity as a thermal bank. For a first car built for reliability, that trade-off favors fewer cutouts.</p>
+</section><section class="reveal"><h2><span class="num">09</span>Manufacturing plan</h2>
 <p>The rotor is cut from 1/4&nbsp;×&nbsp;8&nbsp;×&nbsp;8&nbsp;in pre-hardened 4140 plate, one rotor per plate, entirely on the ProtoMAX abrasive waterjet. A waterjet puts no heat into the part, so the edges keep their hardness and don't need heat treatment afterwards. I wrote the full procedure:</p>
 <ul>
   <li><b>Plate inspection:</b> measure thickness on a 9-point grid (must be ≤ 0.250&nbsp;in to fit the GP200 caliper without grinding) and check flatness.</li>
@@ -84,8 +121,10 @@
   <li><b>Inspection:</b> thickness variation ≤ 0.025&nbsp;mm, flatness and mounted runout ≤ 0.10&nbsp;mm, OD 177.8 ± 0.25&nbsp;mm, mass within ±2% of CAD, and a dye-penetrant crack check at slot ends and tab roots after every event.</li>
 </ul>
 <p>That's about 4–5&nbsp;h per rotor, mostly unattended cutting. The bill of materials is four plates: two rotors, one spare and one first-article plate.</p>
-<div class="figs one"><figure><div class="frame" data-file="images/brake-rotor/7in-slotted-runB-temp.jpg"><img src="../images/brake-rotor/7in-slotted-runB-temp.jpg" alt="7 in slotted, autocross run: temperature" loading="lazy"></div><figcaption>7 in slotted, autocross run: temperature</figcaption></figure></div></section></article>
-    <aside class="aside"><div class="panel"><h3>At a glance</h3><dl class="spec"><div><dt>Timeline</dt><dd>Mar 2026 – present</dd></div><div><dt>Material</dt><dd>Pre-hardened AISI 4140</dd></div><div><dt>Envelope</dt><dd>≤ 7 in OD · 50 mm bolt circle</dd></div><div><dt>Stock</dt><dd>1/4 × 8 × 8 in plate</dd></div><div><dt>Geometries</dt><dd>6 (slotted, filled, thin, 7 in)</dd></div><div><dt>Load cases</dt><dd>1.3 g stop · autocross · endurance</dd></div><div><dt>Selected</dt><dd>7 in slotted</dd></div><div><dt>Process</dt><dd>OMAX ProtoMAX waterjet, one setup</dd></div></dl></div><div class="panel"><h3>Skills</h3><ul class="tags"><li class="tag">Ansys FEA</li><li class="tag">Transient thermal</li><li class="tag">SOLIDWORKS</li><li class="tag">4140 steel</li><li class="tag">Waterjet</li><li class="tag">Manufacturing planning</li></ul></div></aside>
+</section><section class="reveal"><h2><span class="num">10</span>Next steps</h2>
+<p>Static-structural simulations of the rotor under braking and thermal loads are next. They'll be used to check stress at the mounting tabs and any slot ends before the final geometry goes to the waterjet.</p>
+</section></article>
+    <aside class="aside"><div class="panel"><h3>At a glance</h3><dl class="spec"><div><dt>Timeline</dt><dd>Mar 2026 – present</dd></div><div><dt>Car</dt><dd>RR01, Michigan 2027</dd></div><div><dt>Material</dt><dd>Heat-treated AISI 4140</dd></div><div><dt>Envelope</dt><dd>7 in OD · ¼ in thick · 60 mm ID</dd></div><div><dt>Mounting</dt><dd>4 holes on a 50 mm radius</dd></div><div><dt>Caliper</dt><dd>Wilwood GP200, 10 in wheels</dd></div><div><dt>Candidates</dt><dd>A filled · B fewer slots · C more slots</dd></div><div><dt>Load cases</dt><dd>1.3 g stop · 60-cycle endurance</dd></div></dl></div><div class="panel"><h3>Skills</h3><ul class="tags"><li class="tag">Ansys transient thermal</li><li class="tag">SOLIDWORKS parametric</li><li class="tag">Hand calcs</li><li class="tag">Curve fitting</li><li class="tag">4140 steel</li><li class="tag">Waterjet</li></ul></div></aside>
   </div>
   <nav class="pager"><a class="prev" href="rev-battery-pack.html"><small>← Previous</small>Rice Electric Vehicle Battery Pack</a><a class="next" href="wind-turbine-test-rig.html"><small>Next →</small>TORQ: Portable Generator Test Rig</a></nav>
 </div>
